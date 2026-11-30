@@ -385,10 +385,15 @@
   var POP = { 1: '1 PICO 초안 — 문제 고르기', 2: '2 대상 질환 검색어', 3: '3 관심 중재' }, popOpen = 0;
   var POP_HINT = { 1: '하나 고르면 바로 닫혀요', 2: '고르면 검색어의 질환어만 바뀌어요 (P 환자 정보는 그대로)', 3: '여러 개 고를 수 있어요 · ★ = 4-3 계획에 있는 중재' };
   var POP_SEL = { 1: '#ixProbChips', 2: '#ixPico>.ix-cond:not(.ix-ivrow)', 3: '#ixPico>.ix-cond.ix-ivrow' };
-  /* 시트 머리(제목 줄)를 열린 칸 바로 위에 붙임 — 칸 높이가 바뀌어도 따라감 */
+  /* 제목 줄 + 열린 칸을 한 장의 카드처럼 화면 한가운데에 — 칸 높이가 바뀌어도 따라감(화면의 84%까지, 넘치면 칸 안에서 스크롤) */
   function sheetLoop() {
     if (!popOpen) return;
-    var el = $(POP_SEL[popOpen]); if (el) document.documentElement.style.setProperty('--wa-sheet-h', el.getBoundingClientRect().height + 'px');
+    var el = $(POP_SEL[popOpen]), head = $('#waPopBg .wa-pophead'), rs = document.documentElement.style;
+    if (el && head) {
+      var vh = window.innerHeight, hh = head.offsetHeight, bodyMax = Math.max(160, Math.round(vh * 0.84) - hh);
+      var bh = Math.min(el.scrollHeight, bodyMax), top = Math.max(12, Math.round((vh - hh - bh) / 2));
+      rs.setProperty('--wa-head-top', top + 'px'); rs.setProperty('--wa-body-top', (top + hh) + 'px'); rs.setProperty('--wa-body-max', bodyMax + 'px');
+    }
     requestAnimationFrame(sheetLoop);
   }
   function popTxt(sel, all) { var els = $$(sel); return els.map(function (e) { return e.textContent.replace(/^✓\s*/, '').replace(/^★\s*/, '').replace(/\s*\(자동\)\s*$/, '').trim(); }).filter(Boolean); }
