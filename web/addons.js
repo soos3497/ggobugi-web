@@ -383,6 +383,14 @@
      기록지가 그린 칸(#ixProbChips, #ixPico 안의 대상 질환·관심 중재 줄)은 옮기지 않고 그 자리에서 숨겼다가,
      단추를 누르면 같은 칸을 화면 가운데 떠 있는 창처럼 보여 줌 → 기록지의 클릭 처리·저장은 그대로 동작. */
   var POP = { 1: '1 PICO 초안 — 문제 고르기', 2: '2 대상 질환 검색어', 3: '3 관심 중재' }, popOpen = 0;
+  var POP_HINT = { 1: '하나 고르면 바로 닫혀요', 2: '고르면 검색어의 질환어만 바뀌어요 (P 환자 정보는 그대로)', 3: '여러 개 고를 수 있어요 · ★ = 4-3 계획에 있는 중재' };
+  var POP_SEL = { 1: '#ixProbChips', 2: '#ixPico>.ix-cond:not(.ix-ivrow)', 3: '#ixPico>.ix-cond.ix-ivrow' };
+  /* 시트 머리(제목 줄)를 열린 칸 바로 위에 붙임 — 칸 높이가 바뀌어도 따라감 */
+  function sheetLoop() {
+    if (!popOpen) return;
+    var el = $(POP_SEL[popOpen]); if (el) document.documentElement.style.setProperty('--wa-sheet-h', el.getBoundingClientRect().height + 'px');
+    requestAnimationFrame(sheetLoop);
+  }
   function popTxt(sel, all) { var els = $$(sel); return els.map(function (e) { return e.textContent.replace(/^✓\s*/, '').replace(/^★\s*/, '').replace(/\s*\(자동\)\s*$/, '').trim(); }).filter(Boolean); }
   function picoBarHtml() {
     var p = popTxt('#ixProbChips .ix-chip.on')[0] || '고르지 않음';
@@ -405,10 +413,12 @@
     popOpen = n; var html = document.documentElement;
     html.setAttribute('data-wapop', n);
     if (!$('#waPopBg')) {
-      var bg = document.createElement('div'); bg.id = 'waPopBg'; bg.innerHTML = '<div class="wa-pophead"><b id="waPopTitle"></b><span>고르면 바로 반영돼요</span><button type="button" data-wapopclose>닫기 ✕</button></div>';
+      var bg = document.createElement('div'); bg.id = 'waPopBg'; bg.innerHTML = '<div class="wa-pophead"><b id="waPopTitle"></b><span id="waPopHint"></span><button type="button" data-wapopclose title="닫기 (Esc)" aria-label="닫기">✕</button></div>';
       document.body.appendChild(bg);
     }
     $('#waPopTitle').textContent = POP[n];
+    $('#waPopHint').textContent = POP_HINT[n];
+    sheetLoop();
     /* 대상 질환은 평소 한 줄로 접혀 있으니 팝업에서는 칩이 보이게 펼침 */
     if (n === 2) { var tg = $('#ixPico .ix-cond:not(.ix-ivrow) [data-condtoggle]'); if (tg && /바꾸기/.test(tg.textContent)) tg.click(); }
   }
