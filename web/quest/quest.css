@@ -102,6 +102,26 @@
 #wsShell .q-ex{border:1px solid var(--u-line);border-radius:12px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
 #wsShell .q-exfig{background:#fbfaf7;border-bottom:1px solid var(--u-line);padding:6px 14px;display:flex;justify-content:center}
 #wsShell .q-exfig svg{display:block;width:100%;max-width:300px;height:auto;max-height:150px}
+/* 움직이는 운동 그림 (exfig.js) */
+#wsShell .q-exfig.anim{padding:8px 10px 6px;display:block}
+#wsShell .q-fig{max-width:340px;margin:0 auto}
+#wsShell .q-fig svg{display:block;width:100%;max-width:none;height:auto;max-height:200px;border-radius:10px;background:linear-gradient(#fbfcfe,#f1f4f9)}
+#wsShell .q-figseg{display:inline-flex;background:#eef1f6;border-radius:999px;padding:3px;gap:2px;margin-bottom:6px}
+#wsShell .q-figseg button{appearance:none;border:0;background:transparent;color:#5b6478;font:700 12.5px/1 var(--ws-sans);padding:6px 14px;border-radius:999px;cursor:pointer}
+#wsShell .q-figseg button.on{background:#fff;color:var(--u-navy);box-shadow:0 1px 4px rgba(29,58,110,.18)}
+#wsShell .q-figseg button[data-figv="muscle"].on,#wsShell .q-figseg button[data-figall="muscle"].on{color:#b4231c}
+#wsShell .q-figseg.all{margin:0}
+#wsShell .q-figseg.all small{align-self:center;font-size:11.5px;font-weight:700;color:#6b7a90;padding:0 6px 0 8px}
+#wsShell .q-exhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#wsShell .q-figph{display:flex;gap:3px;margin-top:6px}
+#wsShell .q-figph span{flex:1;text-align:center;font-size:11px;font-weight:700;color:#6b7a90;padding:4px 2px;border-radius:7px;background:#f1f3f7;line-height:1.2}
+#wsShell .q-figph span.on{background:var(--u-navy);color:#fff}
+#wsShell .q-figchips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+#wsShell .q-figchip{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:#ffe9e6;color:#b4231c;border:1px solid #f6c3bc}
+#wsShell .q-figchip.stretch{background:#fff1e3;color:#b45309;border-color:#f6d2ad}
+#wsShell .q-figchip.relax{background:#e8f0ff;color:#2456b3;border-color:#c5d6f6}
+#wsShell .q-figchip.dim{background:#f1f3f7;color:#5b6478;border-color:#dde2ea;font-weight:600}
+@media print{#wsShell .q-figseg,#wsShell .q-figph{display:none}}
 #wsShell .q-exbody{padding:12px 14px}
 #wsShell .q-exbody h5{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;margin:0 0 3px}
 #wsShell .q-exbody h5 span{width:22px;height:22px;border-radius:50%;background:var(--u-blue);color:#fff;font-size:12px;display:inline-flex;align-items:center;justify-content:center}
@@ -176,3 +196,9 @@
 #wsShell .q-tab.rec{border-color:#c9d6f5}
 #wsShell .q-opt.unk{color:var(--ws-ink3);border-style:dotted;background:#fafbfd}
 #wsShell .q-opt.unk.on{background:#8a93a6;border-color:#8a93a6;color:#fff}
+/* 운동 그림 버튼·단계: 기록지 공통 버튼/글자색 규칙에 덮이지 않게 */
+html body #wsShell .q-figseg button{box-shadow:none!important;border:0!important;background:transparent!important;color:#5b6478!important;-webkit-text-fill-color:#5b6478!important;min-height:0!important;margin:0!important;transform:none!important}
+html body #wsShell .q-figseg button.on{background:#fff!important;color:#27417f!important;-webkit-text-fill-color:#27417f!important;box-shadow:0 1px 4px rgba(29,58,110,.18)!important}
+html body #wsShell .q-figseg button[data-figv="muscle"].on,html body #wsShell .q-figseg button[data-figall="muscle"].on{color:#b4231c!important;-webkit-text-fill-color:#b4231c!important}
+html body #wsShell .q-figph span{color:#6b7a90!important;-webkit-text-fill-color:#6b7a90!important}
+html body #wsShell .q-figph span.on{background:#27417f!important;color:#fff!important;-webkit-text-fill-color:#fff!important}

@@ -279,7 +279,8 @@
   }
   function exCard(id, i) {
     var e = G.EX[id]; if (!e) return '';
-    return '<article class="q-ex"><div class="q-exfig">' + G.svgPose(e[4], e[5]) + '</div><div class="q-exbody"><h5><span>' + (i + 1) + '</span>' + esc(e[0]) + '</h5><small>목적: ' + esc(e[1]) + '</small><p>' + esc(e[2]) + '</p><em>' + esc(e[3]) + '</em></div></article>';
+    var FIG = window.GGQ_FIG, fig = FIG && FIG.has(id) ? FIG.card(id) : G.svgPose(e[4], e[5]);
+    return '<article class="q-ex"><div class="q-exfig' + (FIG && FIG.has(id) ? ' anim' : '') + '">' + fig + '</div><div class="q-exbody"><h5><span>' + (i + 1) + '</span>' + esc(e[0]) + '</h5><small>목적: ' + esc(e[1]) + '</small><p>' + esc(e[2]) + '</p><em>' + esc(e[3]) + '</em></div></article>';
   }
   function renderEx(area) {
     var part = curPart(area), lv = partLevel(part), g = G.GUIDE[lv.k];
@@ -291,7 +292,7 @@
       '<div class="q-row"><span class="q-lab">부위</span>' + chips + '</div>' +
       '<div class="q-row"><span class="q-lab">강도</span>' + lchips + '<small class="q-from">' + esc(lv.from) + '</small></div>' +
       '<h3>' + esc(g.t) + '</h3><ul class="q-guide">' + g.list.concat(G.TIPS[part] || []).concat(G.COMMON).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
-      '<h3>운동 방법</h3><div class="q-exgrid">' + list.map(exCard).join('') + '</div>' +
+      '<div class="q-exhead"><h3>운동 방법</h3>' + (window.GGQ_FIG ? window.GGQ_FIG.allSeg() : '') + '</div><div class="q-exgrid">' + list.map(exCard).join('') + '</div>' +
       '<div class="q-actions"><button type="button" class="ws-btn" data-qprint="handout" data-qpart="' + part + '">🖨 환자용 운동 안내문 인쇄</button></div>' +
       '<p class="q-muted">운동 처방은 설문 결과에 따른 일반 예시입니다. 신체 검사 결과에 맞춰 조정하세요.</p></section>';
   }
@@ -467,7 +468,7 @@
     var lv = partLevel(part), g = G.GUIDE[lv.k], list = exList(part, lv.k);
     var partName = (area.parts.filter(function (p) { return p[0] === part; })[0] || ['', ''])[1];
     var body = '<h2>' + esc(g.t) + '</h2><ul>' + g.list.concat(G.TIPS[part] || []).concat(G.COMMON).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul><h2>운동 방법</h2>' +
-      list.map(function (id, i) { var e = G.EX[id]; return '<div class="ex">' + G.svgPose(e[4], e[5]) + '<div><b>' + (i + 1) + '. ' + esc(e[0]) + '</b><br><small>목적: ' + esc(e[1]) + '</small><p>' + esc(e[2]) + '</p><b>' + esc(e[3]) + '</b></div></div>'; }).join('');
+      list.map(function (id, i) { var e = G.EX[id], FIG = window.GGQ_FIG; return '<div class="ex">' + (FIG && FIG.has(id) ? FIG.still(id) : G.svgPose(e[4], e[5])) + '<div><b>' + (i + 1) + '. ' + esc(e[0]) + '</b><br><small>목적: ' + esc(e[1]) + '</small><p>' + esc(e[2]) + '</p><b>' + esc(e[3]) + '</b></div></div>'; }).join('');
     printDoc('환자용 운동 안내문 · ' + partName, body);
   }
   function printReport(area) {
