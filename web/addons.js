@@ -379,10 +379,74 @@
     }, 0);
   });
 
+  /* ================= 6) ② 근거 검색: 1·2·3 고르기를 단추 + 팝업으로 (스크롤 줄이기) =================
+     기록지가 그린 칸(#ixProbChips, #ixPico 안의 대상 질환·관심 중재 줄)은 옮기지 않고 그 자리에서 숨겼다가,
+     단추를 누르면 같은 칸을 화면 가운데 떠 있는 창처럼 보여 줌 → 기록지의 클릭 처리·저장은 그대로 동작. */
+  var POP = { 1: '① 문제 고르기', 2: '② 대상 질환 검색어', 3: '③ 관심 중재 고르기' }, popOpen = 0;
+  function popTxt(sel, all) { var els = $$(sel); return els.map(function (e) { return e.textContent.replace(/^✓\s*/, '').replace(/^★\s*/, '').replace(/\s*\(자동\)\s*$/, '').trim(); }).filter(Boolean); }
+  function picoBarHtml() {
+    var p = popTxt('#ixProbChips .ix-chip.on')[0] || '고르지 않음';
+    var c = popTxt('#ixPico .ix-cond:not(.ix-ivrow) .ix-cchip.on')[0] || ((($('#ixPico .ix-cond-cur') || {}).textContent) || '미정');
+    var iv = popTxt('#ixPico .ix-ivrow .ix-ivchip.on');
+    var btn = function (n, k, v) { return '<button type="button" class="wa-popbtn" data-wapop="' + n + '"><i>' + n + '</i><span><small>' + k + '</small><b>' + esc(v) + '</b></span><em>바꾸기 ▸</em></button>'; };
+    return btn(1, '문제', p) + btn(2, '대상 질환 검색어', c) + btn(3, '관심 중재' + (iv.length ? ' ' + iv.length + '개' : ''), iv.length ? iv.join(', ') : '고르지 않음');
+  }
+  function ensurePicoBar() {
+    var pane = $('#ptIx .ix-pane[data-pane="2"]'), head = pane && pane.querySelector('.ix-k2-pico'); if (!head) return;
+    var bar = pane.querySelector('.wa-picobar');
+    if (!bar) { bar = document.createElement('div'); bar.className = 'wa-picobar'; bar.setAttribute('data-ix-own', ''); head.insertAdjacentElement('afterend', bar); }
+    var h = picoBarHtml(); if (bar.getAttribute('data-h') !== h) { bar.innerHTML = h; bar.setAttribute('data-h', h); }
+    document.documentElement.classList.add('wa-pico-on');
+    var t = $('#waPopTitle'); if (t && popOpen) t.textContent = POP[popOpen];
+  }
+  function openPop(n) {
+    popOpen = n; var html = document.documentElement;
+    html.setAttribute('data-wapop', n);
+    if (!$('#waPopBg')) {
+      var bg = document.createElement('div'); bg.id = 'waPopBg'; bg.innerHTML = '<div class="wa-pophead"><b id="waPopTitle"></b><span>고르면 바로 반영돼요</span><button type="button" data-wapopclose>닫기 ✕</button></div>';
+      document.body.appendChild(bg);
+    }
+    $('#waPopTitle').textContent = POP[n];
+    /* 대상 질환은 평소 한 줄로 접혀 있으니 팝업에서는 칩이 보이게 펼침 */
+    if (n === 2) { var tg = $('#ixPico .ix-cond:not(.ix-ivrow) [data-condtoggle]'); if (tg && /바꾸기/.test(tg.textContent)) tg.click(); }
+  }
+  function closePop() { popOpen = 0; document.documentElement.removeAttribute('data-wapop'); var tg = $('#ixPico .ix-cond:not(.ix-ivrow) [data-condtoggle]'); if (tg && /접기/.test(tg.textContent)) tg.click(); }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-wapop]'); if (b && b.classList.contains('wa-popbtn')) { openPop(+b.getAttribute('data-wapop')); return; }
+    if (e.target.closest && e.target.closest('[data-wapopclose]')) { closePop(); return; }
+    if (e.target.id === 'waPopBg') { closePop(); return; }
+  });
+  /* 하나만 고르는 1·2는 고르면 바로 닫힘, 여러 개 고르는 3은 열어 둠 (기록지가 칸을 다시 그리기 전에 확인하려고 capture 단계) */
+  document.addEventListener('click', function (e) {
+    if (popOpen === 1 && e.target.closest && e.target.closest('#ixProbChips .ix-chip')) setTimeout(closePop, 150);
+    if (popOpen === 2 && e.target.closest && e.target.closest('#ixPico [data-cond]')) setTimeout(closePop, 150);
+  }, true);
+  document.addEventListener('keydown', function (e) { if (popOpen && e.key === 'Escape') { e.preventDefault(); closePop(); } }, true);
+  /* 다른 단계·탭으로 가면 팝업 닫기 */
+  window.addEventListener('hashchange', function () { if (popOpen) closePop(); });
+
+  /* ================= 7) PMCID(무료 전문) 논문 표시 =================
+     PMID = PubMed 등록 번호(보통 초록까지), PMCID = PMC 에 본문 전체가 무료 공개된 논문. 기록지가 그린 'PMCID … ↗' 링크가 있는 논문에만 표시를 붙임(내용은 그대로). */
+  function ensurePmc() {
+    $$('#ptIx .ix-paper, #ptIx .ix-ev').forEach(function (p) {
+      var a = p.querySelector('a[href*="pmc.ncbi.nlm.nih.gov/articles/"]'), old = p.querySelector(':scope > .wa-pmc');
+      if (!a) { if (old) old.remove(); return; }
+      if (old && old.getAttribute('href') === a.href) return;
+      if (old) old.remove();
+      var m = a.href.match(/articles\/(PMC\d+)/i), id = m ? m[1] : '';
+      var el = document.createElement('a'); el.className = 'wa-pmc'; el.href = a.href; el.target = '_blank'; el.rel = 'noopener'; el.setAttribute('data-ix-own', '');
+      el.innerHTML = '<b>FULL TEXT</b><span>무료 전문 · ' + esc(id) + '</span><em>본문 전체 읽기 ↗</em>';
+      el.title = 'PMC 에 본문 전체가 무료로 공개된 논문 — 초록뿐 아니라 연구 방법·결과 표까지 확인할 수 있어요';
+      p.insertBefore(el, p.firstChild);
+    });
+  }
+  (function watchIx() { var ix = document.getElementById('ptIx'); if (!ix) { setTimeout(watchIx, 800); return; } var t = null; new MutationObserver(function (ms) { if (ms.every(function (m) { return m.target.closest && m.target.closest('.wa-picobar,.wa-pmc'); })) return; clearTimeout(t); t = setTimeout(function () { try { ensurePmc(); ensurePicoBar(); } catch (e) { console.warn('[addons] pico/pmc', e); } }, 120); }).observe(ix, { childList: true, subtree: true }); })();
+
   /* 환자가 바뀌거나 화면이 다시 그려져도 계속 붙어 있게 */
   var lastCur = null, lastSig = '';
   setInterval(function () {
     ensurePanel(); ensureNeuro(); try { cleanOldSim(); } catch (e) { } try { ensureFitt(); } catch (e) { console.warn('[addons] fitt', e); }
+    try { ensurePicoBar(); ensurePmc(); } catch (e) { console.warn('[addons] pico/pmc', e); }
     var c = null; try { c = sessionStorage.getItem('ggobugi_web_cur'); } catch (e) { }
     /* 환자가 바뀌었거나 기록지 값(감각·반사·근력)이 늦게 채워지면 표를 다시 그림 — 입력 중일 때는 건드리지 않음 */
     var sig = ''; try { sig = JSON.stringify(initNeuro().map(function (r) { return r.init + '|' + r.note; })); } catch (e) { }
