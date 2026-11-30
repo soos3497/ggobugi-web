@@ -382,14 +382,16 @@
   /* ================= 6) ② 근거 검색: 1·2·3 고르기를 단추 + 팝업으로 (스크롤 줄이기) =================
      기록지가 그린 칸(#ixProbChips, #ixPico 안의 대상 질환·관심 중재 줄)은 옮기지 않고 그 자리에서 숨겼다가,
      단추를 누르면 같은 칸을 화면 가운데 떠 있는 창처럼 보여 줌 → 기록지의 클릭 처리·저장은 그대로 동작. */
-  var POP = { 1: '① 문제 고르기', 2: '② 대상 질환 검색어', 3: '③ 관심 중재 고르기' }, popOpen = 0;
+  var POP = { 1: '1 PICO 초안 — 문제 고르기', 2: '2 대상 질환 검색어', 3: '3 관심 중재' }, popOpen = 0;
   function popTxt(sel, all) { var els = $$(sel); return els.map(function (e) { return e.textContent.replace(/^✓\s*/, '').replace(/^★\s*/, '').replace(/\s*\(자동\)\s*$/, '').trim(); }).filter(Boolean); }
   function picoBarHtml() {
     var p = popTxt('#ixProbChips .ix-chip.on')[0] || '고르지 않음';
     var c = popTxt('#ixPico .ix-cond:not(.ix-ivrow) .ix-cchip.on')[0] || ((($('#ixPico .ix-cond-cur') || {}).textContent) || '미정');
     var iv = popTxt('#ixPico .ix-ivrow .ix-ivchip.on');
     var btn = function (n, k, v) { return '<button type="button" class="wa-popbtn" data-wapop="' + n + '"><i>' + n + '</i><span><small>' + k + '</small><b>' + esc(v) + '</b></span><em>바꾸기 ▸</em></button>'; };
-    return btn(1, '문제', p) + btn(2, '대상 질환 검색어', c) + btn(3, '관심 중재' + (iv.length ? ' ' + iv.length + '개' : ''), iv.length ? iv.join(', ') : '고르지 않음');
+    var evn = (($('#ptIx .ix-evcount') || {}).textContent || '0').trim();
+    return btn(1, 'PICO 초안 — 문제 고르기', p) + btn(2, '대상 질환 검색어', c) + btn(3, '관심 중재' + (iv.length ? ' ' + iv.length + '개' : ''), iv.length ? iv.join(', ') : '고르지 않음') +
+      '<a class="wa-evjump" href="#ixEvBox" data-waevjump>근거 목록 바로 보기 · <b>' + esc(evn) + '</b>편 ↓</a>';
   }
   function ensurePicoBar() {
     var pane = $('#ptIx .ix-pane[data-pane="2"]'), head = pane && pane.querySelector('.ix-k2-pico'); if (!head) return;

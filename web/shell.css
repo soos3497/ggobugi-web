@@ -380,3 +380,7 @@ html body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8
 html body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9) main #ptIx a.wa-pmc em{font-style:normal;font-size:12px;font-weight:600;opacity:.85}
 html body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9) main #ptIx a.wa-pmc:hover{background:#d2ecd8}
 @media print{.wa-picobar,#waPopBg,.wa-pmc{display:none!important}}
+/* 1·2·3 단추가 'PICO 초안' 제목 아래에 묶여 보이지 않게: 원래 제목 줄은 숨기고, 근거 목록 바로 보기 링크는 단추 줄에 */
+html.wa-pico-on body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9) #ptIx .ix-pane[data-pane="2"]>.ix-k2-pico{display:none!important}
+html body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9) main #ptIx a.wa-evjump{grid-column:1/-1;justify-self:end;font-size:13px;font-weight:700;color:#1d3a6e!important;-webkit-text-fill-color:#1d3a6e!important;border:1.5px solid #1d3a6e;border-radius:6px;padding:5px 12px;text-decoration:none!important;background:#fff}
+html body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9) main #ptIx a.wa-evjump:hover{background:#f4f6fa}
