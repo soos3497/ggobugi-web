@@ -346,6 +346,19 @@ html body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8
 html body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9) main #ptIx .wa-ff input{width:100%;box-sizing:border-box;border:1px solid #c9d2e3!important;border-radius:6px!important;padding:6px 8px!important;font-size:13.5px!important;background:#fff!important;color:#141414!important;-webkit-text-fill-color:#141414!important}
 html body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9) main #ptIx .wa-ff input::placeholder{color:#7b8496!important;-webkit-text-fill-color:#7b8496!important}
 .wa-flit{display:block;font-size:11.5px;color:#22663a;margin-top:2px}
+/* FITT-VP 적용 논문 고르기 (2026-12-01) */
+.wa-fpap{border:1px solid #d6deee;border-radius:8px;background:#fff;padding:8px 10px;margin:0 0 10px}
+.wa-fpap-h{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-bottom:6px}
+.wa-fpap-h b{font-size:13.5px;color:#1d3a6e}
+.wa-fpap-l{display:flex;flex-wrap:wrap;gap:6px;max-height:190px;overflow:auto}
+html body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9) main #ptIx label.wa-fpc{display:flex!important;align-items:flex-start;gap:6px;flex:1 1 260px;max-width:100%;margin:0!important;padding:6px 8px;border:1px solid #d6deee;border-radius:8px;background:#f9fbff;cursor:pointer;font-weight:400!important}
+html body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9) main #ptIx label.wa-fpc.on{border-color:#1d3a6e;background:#eaf0fb;box-shadow:inset 3px 0 0 #1d3a6e}
+.wa-fpc input{margin-top:3px;flex:none;width:16px;height:16px;accent-color:#1d3a6e}
+.wa-fpc span{display:flex;flex-direction:column;min-width:0}
+.wa-fpc b{font-size:12.5px;color:#1d3a6e}
+.wa-fpc small{font-size:11.5px;color:#5b6b85;line-height:1.35;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+html body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9) main #ptIx .wa-ff select.wa-fsrcsel{display:block;width:100%;box-sizing:border-box;margin-top:3px;border:1px dashed #b9c4d8!important;border-radius:6px!important;padding:3px 6px!important;font-size:12px!important;background:#fbfcff!important;color:#5b6b85!important;-webkit-text-fill-color:#5b6b85!important}
+html body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9) main #ptIx .wa-ff select.wa-fsrcsel.on{border-style:solid!important;border-color:#1d3a6e!important;color:#1d3a6e!important;-webkit-text-fill-color:#1d3a6e!important;font-weight:700!important}
 .wa-fcalc{font-size:12.5px;font-weight:700;color:#1d3a6e}
 .wa-fcalc:empty{display:none}
 .wa-fprog{font-size:13.5px;line-height:1.55;white-space:pre-line;margin-bottom:4px}

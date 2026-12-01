@@ -357,12 +357,39 @@
     if (String(c.prog || '').trim()) n++;
     return n;
   }
+  /* 적용 논문 (2026-12-01 사용자 요청): FITT-VP 용량에 적용한 논문을 고름.
+     저장은 기록지 그대로 — 체크 = cards.N.evid(④ 근거·선정 이유의 '연결된 논문'과 같은 목록),
+     칸별 출처 = cards.N.dose.KEY.src(숨긴 원래 용량 표의 '그 용량의 출처 논문'과 같은 값). */
+  function evShort(e) {
+    var au = String(e.authors || '').trim(), a = au.split(/[,;]/)[0].trim();
+    return (a ? a + (/[,;]/.test(au) ? ' 외' : '') : String(e.titleKo || e.title || '').slice(0, 30)) + (e.year ? ' (' + e.year + ')' : '');
+  }
+  function fittPapers(S, c, i) {
+    var ev = (S && S.ev) || [], on = c.evid || [];
+    if (!ev.length) return '<div class="wa-fpap"><div class="wa-fpap-h"><b>📚 적용 논문</b><span class="wa-muted">② 중재 근거 검색에서 근거 목록에 논문을 먼저 추가하세요.</span></div></div>';
+    var sorted = ev.filter(function (e) { return on.indexOf(e.id) >= 0; }).concat(ev.filter(function (e) { return on.indexOf(e.id) < 0; }));
+    var n = ev.filter(function (e) { return on.indexOf(e.id) >= 0; }).length;
+    return '<div class="wa-fpap"><div class="wa-fpap-h"><b>📚 적용 논문</b><span class="ix-tag">' + n + '편 선택</span><span class="wa-muted">이 용량을 정할 때 참고한 논문을 고르세요 · ④ 근거·선정 이유의 연결 논문과 같이 바뀌어요</span></div>' +
+      '<div class="wa-fpap-l">' + sorted.map(function (e) {
+        var ck = on.indexOf(e.id) >= 0;
+        return '<label class="wa-fpc' + (ck ? ' on' : '') + '" title="' + esc(e.title || '') + '"><input type="checkbox" data-arr="cards.' + i + '.evid" data-re="1" value="' + esc(e.id) + '"' + (ck ? ' checked' : '') + '>' +
+          '<span><b>' + esc(evShort(e)) + '</b><small>' + esc(String(e.titleKo || e.title || '').slice(0, 70)) + (e.design ? ' · ' + esc(String(e.design).slice(0, 30)) : '') + '</small></span></label>';
+      }).join('') + '</div></div>';
+  }
   function fittHtml(c, i) {
     var m = FITT_MAP[c.cls] || FITT_MAP['운동치료'];
+    var S = window.ptIxState ? window.ptIxState() : {}, P = (c.evid || []).filter(function (id) { return ((S && S.ev) || []).some(function (e) { return e.id === id; }); });
+    var srcSel = function (k, d) {
+      if (!P.length) return '';
+      var cur = d.src || '';
+      return '<select class="wa-fsrcsel' + (cur ? ' on' : '') + '" data-b="cards.' + i + '.dose.' + k + '.src"><option value="">출처 논문 —</option>' +
+        P.map(function (id) { var e = S.ev.filter(function (x) { return x.id === id; })[0]; return '<option value="' + esc(id) + '"' + (cur === id ? ' selected' : '') + '>📄 ' + esc(evShort(e)) + '</option>'; }).join('') + '</select>';
+    };
     var field = function (k, many) {
       var d = dget(c, k), lit = String(d.lit || '').trim();
       return '<label class="wa-ff">' + (many ? '<em>' + esc(FLAB[k] || k) + '</em>' : '') +
         '<input type="text" data-b="cards.' + i + '.dose.' + k + '.stu" value="' + esc(d.stu || '') + '" placeholder="' + esc(FPH[k] || '보고되지 않음/확인 필요') + '">' +
+        srcSel(k, d) +
         (d.stuDraft ? '<small class="wa-fsrc">논문 용량 복사 초안 · 조정 필요</small>' : '') +
         (lit ? '<small class="wa-flit">논문: ' + esc(lit) + '</small>' : '') + '</label>';
     };
@@ -372,6 +399,7 @@
     };
     var prog = String(c.prog || '').trim();
     return '<div class="wa-fitt" data-ix-own data-fi="' + i + '"><div class="wa-fitt-h"><b>용량 — FITT-VP</b><span class="ix-tag" data-fcount>' + filledCount(c) + '/6 채움</span><span class="wa-muted">' + esc(c.cls || '') + ' · 학생이 제안한 용량을 여기에 바로 적어요</span></div>' +
+      fittPapers(S, c, i) +
       '<div class="wa-fitt-g">' +
       cell('F', 'Frequency', '빈도 · 얼마나 자주', m.F) +
       cell('I', 'Intensity', '강도 · 얼마나 세게', m.I) +
