@@ -723,7 +723,150 @@
     '@media print{html body #ptOx #oxTbl.wa-oxfold{display:block!important}#waOxFold{display:none!important}}'
   ].join('\n');
 
-  function tick() { try { ensureBoard(); } catch (e) { console.warn('[ixplus] board', e); } try { ensureT4(); } catch (e) { console.warn('[ixplus] letter', e); } try { ensureOx(); } catch (e) { console.warn('[ixplus] ox', e); } }
+  /* ================= 4) 7 결과: ② 목표 달성 · ③ 활동 상태를 그림으로 =================
+     ② 목표 = 단기(4주)·장기(8주) 목표 타일(✓ 달성 · ◐ 부분 달성 · ✕ 미달성 · ? 미판정) + 비율 막대
+     ③ 활동 = 활동마다 초기 → 4주 → 8주 단계 막대(제한 있음 · 줄어듦 · 제한 없음)
+     표(글·수치)는 평소 접어 두고, 타일·줄을 누르면 그 줄만 팝업으로 (기록지 표를 그 자리에서 띄움 → 고쳐도 그대로 저장). */
+  var GV_CSS = [
+    ':host{all:initial;display:block;font-family:"Pretendard Variable","Noto Sans KR","Malgun Gothic",sans-serif;color:#2b3245}', '*{box-sizing:border-box}',
+    '.hd{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:2px 0 10px}.hd b{font-size:15px;font-weight:800}.hd .sp{flex:1}',
+    '.leg{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:#46566f}.leg span{display:inline-flex;align-items:center;gap:4px}',
+    '.ic{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:11px;font-weight:900;color:#fff;font-style:normal}',
+    '.s-ok{background:#2e8b57}.s-mid{background:#d08a10}.s-bad{background:#c0573f}.s-na{background:#a3adbd}',
+    '.bar{display:flex;height:12px;border-radius:9px;overflow:hidden;background:#eef1f6;gap:2px;margin:0 0 12px}.bar i{display:block;height:100%}',
+    '.grp{margin:0 0 10px}.grp>small{display:block;font-size:12px;font-weight:800;color:#6b7a90;margin:0 0 6px}',
+    '.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}',
+    '.tl{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px 10px;background:#fff;border:1px solid #e3e8f0;border-radius:14px;text-align:center;transition:border-color .15s,box-shadow .15s}',
+    '.tl:hover{border-color:#9db4f2;box-shadow:0 4px 14px rgba(39,65,127,.10)}.tl:focus-visible{outline:3px solid #5380f0;outline-offset:2px}',
+    '.big{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;font-size:22px;font-weight:900;color:#fff}',
+    '.code{font-size:11px;font-weight:800;color:#6b7a90;letter-spacing:.03em}.nm{font-size:13px;font-weight:800;color:#1d2a44;line-height:1.3}.st{font-size:12px;font-weight:700;color:#46566f}',
+    '.acts{display:grid;gap:8px}',
+    '.ar{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(120px,1.1fr) minmax(0,2fr);align-items:center;gap:12px;padding:10px 14px;background:#fff;border:1px solid #e3e8f0;border-radius:14px;transition:border-color .15s,box-shadow .15s}',
+    '.ar:hover{border-color:#9db4f2;box-shadow:0 4px 14px rgba(39,65,127,.10)}.ar:focus-visible{outline:3px solid #5380f0;outline-offset:2px}',
+    '.an{font-size:13.5px;font-weight:800;color:#1d2a44;line-height:1.35}.an small{display:block;font-size:11.5px;font-weight:600;color:#6b7a90}',
+    '.trk{position:relative;display:grid;grid-template-columns:repeat(3,1fr);align-items:start}',
+    '.trk:before{content:"";position:absolute;left:16.6%;right:16.6%;top:11px;height:3px;background:#e3e8f0;border-radius:3px}',
+    '.stp{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}',
+    '.dot{width:24px;height:24px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #dfe5ee;display:grid;place-items:center;font-size:11px;font-weight:900;color:#fff}',
+    '.stp b{font-size:11px;color:#6b7a90;font-weight:700}.stp span{font-size:12px;font-weight:800;color:#2b3245}',
+    '@media (max-width:760px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.ar{grid-template-columns:1fr}}'
+  ].join('\n');
+  var GST = { '달성': ['ok', '✓', '달성'], '부분 달성': ['mid', '◐', '부분 달성'], '미달성': ['bad', '✕', '미달성'], '': ['na', '?', '미판정'] };
+  var GRE = /단기·장기 목표 달성|목표 달성 여부/, ARE = /활동 상태/;
+  function secTable(re) { var hs = $$('#ptOx > .ix-k2').filter(function (h) { return re.test(h.textContent); })[0]; if (!hs) return null; var n = hs.nextElementSibling; while (n && !n.classList.contains('ix-k2')) { if (n.classList.contains('ix-tw')) return { h: hs, tw: n }; n = n.nextElementSibling; } return null; }
+  function sideNotes(sec) { var out = [], n = sec.h.nextElementSibling; while (n && !n.classList.contains('ix-k2')) { if (n.classList.contains('ix-mini')) out.push(n); n = n.nextElementSibling; } return out; }
+  function goalData(tw) {
+    return $$('tbody tr[data-gk]', tw).map(function (tr) {
+      var sel = tr.querySelector('select'), st = sel ? sel.value : '', gst = ((tr.querySelector('[data-gst]') || {}).textContent || '');
+      if (!st || !GST[st]) { var m = gst.match(/(부분 달성|미달성|달성)/); st = m ? m[1] : ''; }
+      var lab = ((tr.querySelector('td b') || {}).textContent || tr.getAttribute('data-gk')).trim(), mm = lab.match(/^(STG|LTG)\s*(\d+)\s*(.*)$/);
+      return { k: tr.getAttribute('data-gk'), code: mm ? mm[1] + mm[2] : '', term: mm ? mm[1] : '', name: mm ? mm[3] : lab, st: GST[st] ? st : '' };
+    });
+  }
+  function lvOf(t) {
+    t = String(t || '').trim(); if (!t) return ['na', '·', '미기록'];
+    if (/거의|줄어|감소|부분|조금|가벼운|시작|덜/.test(t)) return ['mid', '◐', '줄어듦'];
+    if (/제한 없음|없음|가능|복귀|편함|회복|재개/.test(t)) return ['ok', '✓', '제한 없음'];
+    if (/있음|어려|불가|심함|못/.test(t)) return ['bad', '!', '제한 있음'];
+    return ['na', '·', '기록됨'];
+  }
+  function actData(tw) {
+    return $$('tbody tr', tw).map(function (tr, i) {
+      var name = ((tr.querySelector('th') || {}).textContent || '').trim(), tds = tr.querySelectorAll('td'), ins = tr.querySelectorAll('input');
+      var init = tds[0] ? tds[0].textContent.trim() : '', want = /A-12|중요하게/.test(name);
+      return { i: i, name: want ? '환자가 중요하게 여기는 활동' : name.replace(/^일상활동\s*—\s*/, ''), sub: want ? 'A-12 환자의 목표' : '일상활동', want: want, v: [init, ins[0] ? ins[0].value : '', ins[1] ? ins[1].value : ''] };
+    });
+  }
+  function goalHtml(G) {
+    var cnt = { ok: 0, mid: 0, bad: 0, na: 0 }; G.forEach(function (g) { cnt[GST[g.st][0]]++; });
+    var seg = function (k) { return cnt[k] ? '<i class="s-' + k + '" style="flex:' + cnt[k] + '"></i>' : ''; };
+    var tile = function (g) { var s = GST[g.st]; return '<button type="button" class="tl" data-gk="' + esc(g.k) + '" title="눌러서 이 목표의 판단 근거 보기"><span class="big s-' + s[0] + '">' + s[1] + '</span><span class="code">' + esc(g.code) + '</span><span class="nm">' + esc(g.name) + '</span><span class="st">' + s[2] + '</span></button>'; };
+    var grp = function (term, lab) { var L = G.filter(function (g) { return g.term === term; }); return L.length ? '<div class="grp"><small>' + lab + '</small><div class="tiles">' + L.map(tile).join('') + '</div></div>' : ''; };
+    var other = G.filter(function (g) { return !g.term; });
+    return '<div class="hd"><b>🎯 목표 달성</b><span class="leg"><span><i class="ic s-ok">✓</i>달성 ' + cnt.ok + '</span><span><i class="ic s-mid">◐</i>부분 달성 ' + cnt.mid + '</span><span><i class="ic s-bad">✕</i>미달성 ' + cnt.bad + '</span>' + (cnt.na ? '<span><i class="ic s-na">?</i>미판정 ' + cnt.na + '</span>' : '') + '</span><span class="sp"></span></div>' +
+      '<div class="bar" role="img" aria-label="목표 ' + G.length + '개 중 달성 ' + cnt.ok + '개">' + seg('ok') + seg('mid') + seg('bad') + seg('na') + '</div>' +
+      grp('STG', '4주 단기목표') + grp('LTG', '8주 장기목표') + (other.length ? '<div class="grp"><small>기타 목표</small><div class="tiles">' + other.map(tile).join('') + '</div></div>' : '');
+  }
+  function actHtml(A) {
+    var lab = ['초기', '4주', '8주'];
+    return '<div class="hd"><b>🚶 활동 상태</b><span class="leg"><span><i class="ic s-bad">!</i>제한 있음</span><span><i class="ic s-mid">◐</i>줄어듦</span><span><i class="ic s-ok">✓</i>제한 없음</span></span><span class="sp"></span></div><div class="acts">' +
+      A.map(function (a) {
+        return '<button type="button" class="ar" data-ai="' + a.i + '" title="눌러서 기록 내용 보기"><span class="an">' + esc(a.name) + '<small>' + esc(a.sub) + '</small></span><span class="trk">' +
+          a.v.map(function (t, j) { var L = a.want && j === 0 ? ['na', '★', '목표 설정'] : lvOf(t); return '<span class="stp"><span class="dot s-' + L[0] + '">' + L[1] + '</span><b>' + lab[j] + '</b><span>' + L[2] + '</span></span>'; }).join('') + '</span></button>';
+      }).join('') + '</div>';
+  }
+  var RPOP = null, gvSig = '', avSig = '', GVOPEN = { g: false, a: false };
+  function vizHost(id, sec) {
+    var h = $('#' + id);
+    if (!h || h.previousElementSibling !== sec.h) {
+      if (h) h.remove(); h = document.createElement('div'); h.id = id; h.setAttribute('data-ix-own', ''); h.className = 'wa-gviz';
+      sec.h.insertAdjacentElement('afterend', h);
+      var sr = h.attachShadow({ mode: 'open' }); sr.innerHTML = '<style>' + GV_CSS + '</style><div id="r"></div>';
+      sr.addEventListener('click', function (e) { var t = e.target.closest('[data-gk],[data-ai]'); if (!t) return; if (t.hasAttribute('data-gk')) rowPop('g', t.getAttribute('data-gk')); else rowPop('a', +t.getAttribute('data-ai')); });
+      if (id === 'waGoalViz') gvSig = ''; else avSig = '';
+    }
+    return h;
+  }
+  function foldBar(id, key, before, txt) {
+    var b = $('#' + id);
+    if (!b || b.nextElementSibling !== before) { if (b) b.remove(); b = document.createElement('div'); b.id = id; b.className = 'wa-gfold'; b.setAttribute('data-ix-own', ''); before.parentNode.insertBefore(b, before); }
+    var h = '<button type="button" class="wa-oxbtn" data-gfold="' + key + '">' + (GVOPEN[key] ? '📋 표 접기 ▴' : '📋 표로 보기 ▾') + '</button><span>' + txt + '</span>';
+    if (b.getAttribute('data-h') !== h) { b.innerHTML = h; b.setAttribute('data-h', h); }
+  }
+  function ensureGoalViz() {
+    var g = secTable(GRE), a = secTable(ARE);
+    if (g) {
+      var host = vizHost('waGoalViz', g);
+      foldBar('waGoalFold', 'g', g.tw, '목표 문장, 달성 여부 고르기, 판단 근거를 적는 표예요 · 타일을 누르면 그 목표만 팝업으로 떠요');
+      [g.tw].concat(sideNotes(g)).forEach(function (el) { el.classList.toggle('wa-gfolded', !GVOPEN.g); });
+      var G = goalData(g.tw), s1 = JSON.stringify(G); if (s1 !== gvSig) { gvSig = s1; host.shadowRoot.getElementById('r').innerHTML = goalHtml(G); }
+    }
+    if (a) {
+      var host2 = vizHost('waActViz', a);
+      foldBar('waActFold', 'a', a.tw, '초기·4주·8주 활동 기록을 적는 표예요 · 줄을 누르면 그 활동 기록만 팝업으로 떠요');
+      [a.tw].concat(sideNotes(a)).forEach(function (el) { el.classList.toggle('wa-gfolded', !GVOPEN.a); });
+      var A = actData(a.tw), s2 = JSON.stringify(A); if (s2 !== avSig) { avSig = s2; host2.shadowRoot.getElementById('r').innerHTML = actHtml(A); }
+    }
+    if (RPOP) rowPopApply();
+  }
+  function rowPop(kind, key) {
+    var sec = secTable(kind === 'g' ? GRE : ARE); if (!sec) return;
+    RPOP = { kind: kind, key: key }; rowPopApply();
+    var tr = $('.wa-rsel', sec.tw), title = kind === 'g' ? '🎯 ' + (((tr && tr.querySelector('td b')) || {}).textContent || '목표') + ' — 달성 여부·판단 근거'
+      : '🚶 ' + (((tr && tr.querySelector('th')) || {}).textContent || '활동').replace(/^일상활동\s*—\s*/, '') + ' — 초기·4주·8주 기록';
+    var bg = $('#waOxBg'); if (!bg) { bg = document.createElement('div'); bg.id = 'waOxBg'; document.body.appendChild(bg); }
+    bg.innerHTML = '<button type="button" class="wa-oxx" data-rpopclose aria-label="닫기">✕ 닫기</button><span class="wa-oxt">' + esc(title) + '</span>';
+    document.documentElement.style.overflow = 'hidden';
+  }
+  function rowPopApply() {
+    $$('#ptOx .wa-rpop').forEach(function (t) { t.classList.remove('wa-rpop'); }); $$('#ptOx .wa-rsel').forEach(function (t) { t.classList.remove('wa-rsel'); });
+    var html = document.documentElement; if (!RPOP) { html.removeAttribute('data-warowpop'); return; }
+    var sec = secTable(RPOP.kind === 'g' ? GRE : ARE); if (!sec) { rowPopClose(); return; }
+    var tr = RPOP.kind === 'g' ? $('tbody tr[data-gk="' + RPOP.key + '"]', sec.tw) : $$('tbody tr', sec.tw)[RPOP.key]; if (!tr) { rowPopClose(); return; }
+    sec.tw.classList.add('wa-rpop'); tr.classList.add('wa-rsel'); html.setAttribute('data-warowpop', RPOP.kind);
+  }
+  function rowPopClose() { RPOP = null; rowPopApply(); var bg = $('#waOxBg'); if (bg) bg.remove(); document.documentElement.style.overflow = ''; }
+  document.addEventListener('click', function (e) {
+    var t = e.target; if (!t.closest) return;
+    if (t.closest('[data-rpopclose]') || (t.id === 'waOxBg' && RPOP)) { rowPopClose(); return; }
+    var f = t.closest('[data-gfold]'); if (f) { var k = f.getAttribute('data-gfold'); GVOPEN[k] = !GVOPEN[k]; ensureGoalViz(); }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && RPOP) rowPopClose(); });
+  document.addEventListener('change', function (e) { if (e.target.closest && e.target.closest('#ptOx')) setTimeout(function () { try { ensureGoalViz(); } catch (x) { } }, 200); });
+  document.addEventListener('input', function (e) { if (e.target.closest && e.target.closest('#ptOx .ix-tw')) { clearTimeout(ensureGoalViz._t); ensureGoalViz._t = setTimeout(function () { try { ensureGoalViz(); } catch (x) { } }, 300); } });
+  css.textContent += '\n' + [
+    'html body #ptOx .wa-gviz{display:block;margin:4px 0 8px}',
+    'html body #ptOx .wa-gfold{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:2px 0 14px;padding:9px 12px;border:1px dashed #c9d3e2;border-radius:12px;background:#f8fafd}',
+    'html body #ptOx .wa-gfold span{font-size:12.5px;color:#6b7a90!important;-webkit-text-fill-color:#6b7a90!important}',
+    'html body #ptOx .wa-gfold .wa-oxbtn{appearance:none;border:1px solid #27417f!important;background:#fff!important;color:#27417f!important;-webkit-text-fill-color:#27417f!important;font:800 13px/1.2 "Noto Sans KR","Malgun Gothic",sans-serif;border-radius:9px;padding:7px 12px;cursor:pointer;box-shadow:none!important;margin:0!important}',
+    'html body #ptOx .wa-gfolded{display:none!important}',
+    /* 표의 한 줄만 팝업 */
+    'html[data-warowpop] body #ptOx .ix-tw.wa-rpop{display:block!important;position:fixed!important;z-index:2147483002!important;left:50%!important;top:calc(6vh + 52px)!important;transform:translateX(-50%)!important;width:min(900px,calc(100% - 32px))!important;max-height:calc(88vh - 52px)!important;overflow:auto!important;margin:0!important;background:#fff!important;border-radius:0 0 18px 18px!important;box-shadow:0 18px 50px rgba(0,0,0,.28)!important;padding:8px!important}',
+    'html[data-warowpop] body #ptOx .ix-tw.wa-rpop tbody tr:not(.wa-rsel){display:none!important}',
+    '@media print{html body #ptOx .wa-gfolded{display:block!important}.wa-gfold{display:none!important}}'
+  ].join('\n');
+
+  function tick() { try { ensureBoard(); } catch (e) { console.warn('[ixplus] board', e); } try { ensureT4(); } catch (e) { console.warn('[ixplus] letter', e); } try { ensureOx(); } catch (e) { console.warn('[ixplus] ox', e); } try { ensureGoalViz(); } catch (e) { console.warn('[ixplus] goal', e); } }
   (function watch() {
     var ix = document.getElementById('ptIx'); if (!ix) { setTimeout(watch, 800); return; }
     var t = null; new MutationObserver(function (ms) { if (ms.every(function (m) { return m.target.closest && m.target.closest('#waHxEd,#waEvbHost,#waEvbHost3,#waHlHost,#waSrcWrap'); })) return; clearTimeout(t); t = setTimeout(tick, 140); }).observe(ix, { childList: true, subtree: true });
