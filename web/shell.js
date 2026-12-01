@@ -560,7 +560,7 @@
     if (!isView()) return;
     $$('main > [data-ws]:not(.ws-off):not(#wsStageNav)').forEach(function (root) {
       $$(BLOCK_SEL, root).forEach(function (el) {
-        if (el.hasAttribute('data-ws-clamp') || el.closest('[data-ws-clamp]') || el.closest('.wa-fitt,#waHxEd,#waEvbHost,#waHlHost')) return;
+        if (el.hasAttribute('data-ws-clamp') || el.closest('[data-ws-clamp]') || el.closest('.wa-fitt,#waHxEd,#waEvbHost,#waEvbHost3,#waHlHost')) return;
         if (el.offsetHeight < CLAMP_H || el.querySelector(STOP_SEL)) return;
         if (T(el).length < 300) return;
         var cs = getComputedStyle(el);

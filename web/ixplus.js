@@ -26,8 +26,13 @@
     '@keyframes waFlash{0%,100%{box-shadow:0 0 0 0 rgba(83,128,240,0)}20%,60%{box-shadow:0 0 0 4px rgba(83,128,240,.55)}40%,80%{box-shadow:0 0 0 2px rgba(83,128,240,.2)}}',
     '.wa-flash{animation:waFlash 2s ease;border-radius:12px}',
     '#waHlHost{display:block;margin:14px 0}',
-    'html body #ptIx #waEvbHost{display:block;margin:18px 0 4px}',
-    '@media print{#waEvbHost,#waHxEd .wa-hx-del,#waHlHost{display:none!important}}',
+    'html body #ptIx #waSrcWrap{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:16px;align-items:stretch;margin-top:16px}',
+    'html body #ptIx #waSrcWrap>.wa-srcl{min-width:0}html body #ptIx #waSrcWrap>.wa-srcl>.ix-k2{margin-top:0!important}',
+    'html body #ptIx #waEvbHost{display:block;margin:0}',
+    'html body #ptIx #waEvbHost3{display:block;margin:14px 0 16px}',
+    '@media (max-width:900px){html body #ptIx #waSrcWrap{grid-template-columns:1fr}}',
+    '@media print{#waSrcWrap{display:block!important}}',
+    '@media print{#waEvbHost,#waEvbHost3,#waHxEd .wa-hx-del,#waHlHost{display:none!important}}',
     'html body #ptIx #waHxEd{display:grid;gap:12px;margin-top:4px}',
     'html body #ptIx .wa-hx{border:1px solid #dfe5ee;border-radius:14px;background:#fff;overflow:hidden}',
     'html body #ptIx .wa-hx-h{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#f4f6fa;border-bottom:1px solid #e3e8f0}',
@@ -136,9 +141,10 @@
     '.sq-dots{display:flex;flex-wrap:wrap;gap:4px}.sq-dots i{width:11px;height:11px;border-radius:3px;display:block}',
     '.sq-empty{font-size:12px;opacity:.85}'
   ].join('\n');
-  function boardHtml(S) {
-    var D = boardData(S), ev = D.ev, R = D.rows, M = R.length, N = ev.length, fold = lsGet(FOLD_KEY) === '1';
-    var head = '<div class="h" data-fold style="cursor:pointer"><b>📊 근거 현황판</b><small>근거 목록 × ③ 중재 프로그램 연결 현황</small><span class="sp"></span><span class="t">업데이트 ' + hm() + '</span><button type="button" data-fold>' + (fold ? '펼치기 ▾' : '접기 ▴') + '</button></div>';
+  /* mode: 'modal' = ② 팝업(닫기 ✕) · 'inline' = ③ 위에 늘 펼쳐 둠(접기 없음) */
+  function boardHtml(S, mode) {
+    var D = boardData(S), ev = D.ev, R = D.rows, M = R.length, N = ev.length, fold = false;
+    var head = '<div class="h" style="cursor:default"><b>📊 근거 현황판</b><small>근거 목록 × ③ 중재 프로그램 연결 현황</small><span class="sp"></span><span class="t">업데이트 ' + hm() + '</span>' + (mode === 'modal' ? '<button type="button" class="x" data-close aria-label="닫기">✕</button>' : '') + '</div>';
     if (!N && !M) return '<div class="b' + (fold ? ' fold' : '') + '">' + head + '<div class="in"><div class="empty">📂 <b>근거 목록 논문과 ③ 중재 카드가 아직 없어요.</b><br>위에서 논문을 찾아 <b>[근거 목록에 추가]</b>하고 ③에서 중재 프로그램을 설계하세요. 저장해 둔 기록이 있으면 기록지 위쪽의 <b>💾 JSON 복원</b>을 먼저 하세요.</div></div></div>';
     var pct = function (a, b) { return b ? Math.round(a / b * 100) : 0; };
     var ok = R.filter(function (r) { return r.n >= 2; }).length, mid = R.filter(function (r) { return r.n === 1; }).length, no = M - ok - mid;
@@ -193,24 +199,56 @@
   function ensureBoard(force) {
     var S = St(), bar = $('#ixSrcBar'); if (!S || !bar) return;
     moveBlocks();
-    /* 2026-12-01 사용자 요청: 버튼·팝업 방식 취소 → '논문 검색 — 한 줄에서 골라 누르세요' 제목 바로 위에 현황판을 펼쳐 둠 */
-    var title = bar.previousElementSibling, anchor = title && title.classList.contains('ix-k2') ? title : bar;
+    /* 2026-12-01 사용자 결정: ② = 검색 버튼 오른쪽의 둥근 정사각형 버튼 → 팝업 / ③ = 중재 카드 위에 늘 펼쳐 둠(접기 없음) */
+    var wrap = $('#waSrcWrap');
+    if (!wrap) {
+      var title = bar.previousElementSibling, links = $('#ixSrcLinks'), hasT = title && title.classList.contains('ix-k2');
+      wrap = document.createElement('div'); wrap.id = 'waSrcWrap'; wrap.setAttribute('data-ix-own', '');
+      var left = document.createElement('div'); left.className = 'wa-srcl'; wrap.appendChild(left);
+      bar.parentNode.insertBefore(wrap, hasT ? title : bar);
+      [hasT ? title : null, bar, links].forEach(function (el) { if (el) left.appendChild(el); });
+    }
     var host = $('#waEvbHost');
-    if (!host || host.nextElementSibling !== anchor) {
+    if (!host || host.parentNode !== wrap) {
       if (host) host.remove();
       host = document.createElement('div'); host.id = 'waEvbHost'; host.setAttribute('data-ix-own', '');
-      anchor.parentNode.insertBefore(host, anchor);
-      var sr = host.attachShadow({ mode: 'open' }); sr.innerHTML = '<style>' + EVB_CSS + '</style><div id="r"></div>';
+      wrap.appendChild(host);
+      var sr = host.attachShadow({ mode: 'open' }); sr.innerHTML = '<style>' + EVB_CSS + '</style><div id="btn"></div>';
       sr.addEventListener('click', boardClick); evbSig = '';
     }
-    var sig = JSON.stringify([(S.ev || []).map(function (e) { return [e.id, e.design, e.pmcid, e.authors, e.year]; }), (S.cards || []).map(function (c) { return [c.name, c.cls, c.evid, c.probs]; }), lsGet(FOLD_KEY), probList().length]);
-    if (sig === evbSig && !force) return;
-    evbSig = sig; host.shadowRoot.getElementById('r').innerHTML = boardHtml(S);
+    /* 팝업 판은 기록지 바깥(body 맨 끝)에 둠 — 기록지 안에 두면 위쪽 요소에 가려짐 */
+    var mh = $('#waEvbModal');
+    if (!mh) {
+      mh = document.createElement('div'); mh.id = 'waEvbModal'; document.body.appendChild(mh);
+      var ms = mh.attachShadow({ mode: 'open' }); ms.innerHTML = '<style>' + EVB_CSS + '</style><div class="ov" id="ov"><div class="md" id="r"></div></div>';
+      ms.addEventListener('click', boardClick); evbSig = '';
+      if (evbOpen) ms.getElementById('ov').classList.add('on');
+    }
+    /* ③ 중재 프로그램: 카드 위에 펼쳐 둔 현황판 (③ 화면이 다시 그려지면 다시 붙임) */
+    var P3 = $('#ptIx .ix-pane[data-pane="3"]'), h3 = $('#waEvbHost3'), fresh3 = false;
+    if (P3 && (!h3 || h3.parentNode !== P3)) {
+      if (h3) h3.remove();
+      h3 = document.createElement('div'); h3.id = 'waEvbHost3'; h3.setAttribute('data-ix-own', '');
+      var ab = P3.querySelector(':scope > .ix-autobar'), help = P3.querySelector(':scope > .ix-help');
+      var after = ab || help;
+      if (after) after.insertAdjacentElement('afterend', h3); else P3.insertBefore(h3, P3.firstChild);
+      var s3 = h3.attachShadow({ mode: 'open' }); s3.innerHTML = '<style>' + EVB_CSS + '</style><div id="r"></div>';
+      s3.addEventListener('click', boardClick); fresh3 = true;
+    }
+    var sig = JSON.stringify([(S.ev || []).map(function (e) { return [e.id, e.design, e.pmcid, e.authors, e.year]; }), (S.cards || []).map(function (c) { return [c.name, c.cls, c.evid, c.probs]; }), probList().length]);
+    if (sig !== evbSig || force) {
+      evbSig = sig; mh.shadowRoot.getElementById('r').innerHTML = boardHtml(S, 'modal'); host.shadowRoot.getElementById('btn').innerHTML = openBtnHtml(S);
+      if (h3) h3.shadowRoot.getElementById('r').innerHTML = boardHtml(S, 'inline');
+    } else if (fresh3 && h3) h3.shadowRoot.getElementById('r').innerHTML = boardHtml(S, 'inline');
   }
   function boardClick(e) {
     var t = e.target, S = St(); if (!S) return;
-    if (t.closest('[data-fold]')) { lsSet(FOLD_KEY, lsGet(FOLD_KEY) === '1' ? '0' : '1'); ensureBoard(true); return; }
+    if (t.closest('[data-open]')) { ensureBoard(true); setOpen(true); return; }
+    if (t.closest('[data-close]') || t.id === 'ov') { setOpen(false); return; }
     var go = t.closest('[data-go]');
+    if (go || t.closest('[data-st]') || t.closest('[data-pv]')) setOpen(false);
+    /* ③에서 상태 배지·논문 이름을 누르면 ② 화면으로 넘어가서 찾음 */
+    if ((t.closest('[data-st]') || t.closest('[data-pv]')) && (S.tab || 1) != 2) { try { window.ptIxShowTab(2); } catch (x) { } }
     if (go) {
       var i = +go.getAttribute('data-go'); try { window.ptIxShowTab(3); } catch (x) { }
       setTimeout(function () { var d = $('#ptIx .ix-pane[data-pane="3"] details.ix-card[data-ci="' + i + '"]'); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'center' }); flash(d); } }, 120);
@@ -234,7 +272,7 @@
       if (!confirm(k >= 0 ? '「' + name + '」에서 「' + who(p) + '」 연결을 해제할까요?' : '「' + who(p) + '」 논문을 「' + name + '」의 근거로 연결할까요?\n(연결 이유는 ③ 카드의 ④ 근거·선정 이유에 적어 주세요)')) return;
       if (k >= 0) c.evid.splice(k, 1); else c.evid.push(p.id);
       c.updated = new Date().toLocaleString('ko-KR'); saveS();
-      try { if ((S.tab || 1) == 2) window.ptIxShowTab(2); window.ptIxStatus(); } catch (x) { }
+      try { var tb = S.tab || 1; if (tb == 2 || tb == 3) window.ptIxShowTab(tb); window.ptIxStatus(); } catch (x) { }
       ensureBoard(true); toast(k >= 0 ? '연결을 해제했어요' : '근거로 연결했어요');
     }
   }
@@ -453,7 +491,7 @@
   function tick() { try { ensureBoard(); } catch (e) { console.warn('[ixplus] board', e); } try { ensureT4(); } catch (e) { console.warn('[ixplus] letter', e); } }
   (function watch() {
     var ix = document.getElementById('ptIx'); if (!ix) { setTimeout(watch, 800); return; }
-    var t = null; new MutationObserver(function (ms) { if (ms.every(function (m) { return m.target.closest && m.target.closest('#waHxEd,#waEvbHost,#waHlHost'); })) return; clearTimeout(t); t = setTimeout(tick, 140); }).observe(ix, { childList: true, subtree: true });
+    var t = null; new MutationObserver(function (ms) { if (ms.every(function (m) { return m.target.closest && m.target.closest('#waHxEd,#waEvbHost,#waEvbHost3,#waHlHost,#waSrcWrap'); })) return; clearTimeout(t); t = setTimeout(tick, 140); }).observe(ix, { childList: true, subtree: true });
     tick();
   })();
   setInterval(tick, 1500);
