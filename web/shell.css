@@ -399,3 +399,13 @@ html body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8
 html.wa-pico-on body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9) #ptIx .ix-pane[data-pane="2"]>.ix-k2-pico{display:none!important}
 html body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9) main #ptIx a.wa-evjump{grid-column:1/-1;justify-self:end;font-size:13px;font-weight:700;color:#1d3a6e!important;-webkit-text-fill-color:#1d3a6e!important;border:1.5px solid #1d3a6e;border-radius:6px;padding:5px 12px;text-decoration:none!important;background:#fff}
 html body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9) main #ptIx a.wa-evjump:hover{background:#f4f6fa}
+/* 통계 방법이 초록에 나온 논문 표시 (addons.js 3) — FULL TEXT 표시와 같은 모양, 보라색 */
+html body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9) main #ptIx a.wa-stat{display:inline-flex;align-items:center;gap:8px;margin:0 0 8px 6px;padding:4px 12px 4px 4px;border-radius:999px;background:#efe8fb;border:1.5px solid #5b3aa8;text-decoration:none!important;font-family:"Noto Sans KR","Malgun Gothic",sans-serif;color:#4a2f8c!important;-webkit-text-fill-color:#4a2f8c!important;cursor:pointer;max-width:100%}
+html body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9) main #ptIx a.wa-stat:first-child{margin-left:0}
+html body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9) main #ptIx a.wa-stat b{background:#5b3aa8;color:#fff!important;-webkit-text-fill-color:#fff!important;border-radius:999px;padding:2px 10px;font-size:11.5px;letter-spacing:.04em;flex:none}
+html body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9) main #ptIx a.wa-stat span{font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9) main #ptIx a.wa-stat em{font-style:normal;font-size:12px;font-weight:600;opacity:.85;flex:none}
+html body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9) main #ptIx a.wa-stat:hover{background:#e3d8f8}
+@keyframes waStatFlash{0%,100%{background:transparent}30%,70%{background:#efe8fb}}
+#ptIx .wa-mrow.wa-statflash{animation:waStatFlash 1.8s ease;border-radius:8px}
+@media print{.wa-stat{display:none!important}}

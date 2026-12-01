@@ -204,6 +204,36 @@
           (list.length ? list.slice(0, 4).map(function (s) { return /[가-힣]/.test(s) ? '<div class="ix-sent"><div class="en">' + esc(s) + '</div></div>' : '<div class="ix-sent"><div class="en">' + esc(s) + '</div><div class="ko wait hold" data-tr="' + esc(s) + '"></div></div>'; }).join('') + (list.length > 4 ? '<small class="wa-muted">외 ' + (list.length - 4) + '문장</small>' : '') : '<span class="wa-muted">초록에 보고되지 않음 · 원문 확인 필요</span>') + '</div></div>';
       }).join('') + '</div>';
   }
+  /* 통계 방법이 초록에 나온 논문 표시 (2026-12-01 사용자 요청) — FULL TEXT(PMC) 표시와 같은 모양, 누르면 '④ 통계 방법' 줄로 이동 */
+  var STATN = [[/meta-?analy|pooled|random-effects?|fixed-effects?/i, '메타분석'], [/\bancova\b/i, 'ANCOVA'], [/\banova\b|분산분석/i, 'ANOVA'], [/\bt-?tests?\b/i, 't-검정'], [/regression|회귀/i, '회귀분석'],
+    [/mixed[- ]?(effects?\s*)?models?|linear mixed/i, '혼합모형'], [/chi-?square/i, '카이제곱'], [/mann-?whitney/i, 'Mann-Whitney'], [/wilcoxon/i, 'Wilcoxon'], [/kruskal/i, 'Kruskal-Wallis'], [/friedman/i, 'Friedman'],
+    [/generali[sz]ed estimating/i, 'GEE'], [/intention-to-treat/i, 'ITT 분석'], [/effect sizes?|cohen'?s d|standardi[sz]ed mean difference|\bsmd\b|효과 크기/i, '효과 크기'], [/heterogeneity|\bi2\b|i²/i, '이질성'],
+    [/correlation|pearson|spearman|상관/i, '상관분석'], [/\bicc\b/i, 'ICC'], [/\bp\s*[<≤=]\s*0?\.\d+|significance (level|was set)|유의수준/i, '유의수준']];
+  function statBadge(box, res) {
+    if (!box) return;
+    var old = box.querySelector(':scope > .wa-stat');
+    if (!res.stat.length) { if (old) old.remove(); return; }
+    var txt = res.stat.join(' '), names = [];
+    STATN.forEach(function (n) { if (n[0].test(txt) && names.indexOf(n[1]) < 0) names.push(n[1]); });
+    var label = '통계 방법 · ' + (names.length ? names.slice(0, 3).join(', ') + (names.length > 3 ? ' 외' : '') : '분석 방법 문장 ' + res.stat.length + '개');
+    if (old && old.getAttribute('data-l') === label) return;
+    if (old) old.remove();
+    var el = document.createElement('a'); el.className = 'wa-stat'; el.href = '#'; el.setAttribute('data-ix-own', ''); el.setAttribute('data-l', label);
+    el.innerHTML = '<b>STATS</b><span>' + esc(label) + '</span><em>정리 보기 ↓</em>';
+    el.title = '초록에 통계 분석 방법이 적혀 있는 논문 — 누르면 연구 방법 정리의 ④ 통계 방법으로 이동해요';
+    var pmc = box.querySelector(':scope > .wa-pmc');
+    box.insertBefore(el, pmc ? pmc.nextSibling : box.firstChild);
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a.wa-stat'); if (!a) return;
+    e.preventDefault();
+    var box = a.parentNode, abs = box.querySelector('.ix-abs');
+    if (abs && !abs.classList.contains('open')) { var tb = [].slice.call(box.querySelectorAll('button')).filter(function (b) { return /초록\s*펼치기/.test(b.textContent); })[0]; if (tb) tb.click(); else abs.classList.add('open'); }
+    setTimeout(function () {
+      var row = [].slice.call(box.querySelectorAll('.wa-mrow')).filter(function (r) { return /④/.test((r.querySelector('.wa-mk') || {}).textContent || ''); })[0];
+      if (!row) return; row.scrollIntoView({ behavior: 'smooth', block: 'center' }); row.classList.remove('wa-statflash'); void row.offsetWidth; row.classList.add('wa-statflash');
+    }, 150);
+  });
   /* 검색 결과·KCI 미리보기의 초록 표(.ix-abs) */
   function procAbs(abs) {
     if (abs.getAttribute('data-wa-meth')) return;
@@ -218,6 +248,7 @@
     var hasM = secs.some(function (s) { return s.kind === 'method'; });
     if (!hasM) secs.forEach(function (s) { if (s.kind === 'other') s.kind = 'method'; });
     var res = classify(secs);
+    statBadge(abs.closest('.ix-paper'), res);
     var w = document.createElement('div'); w.innerHTML = methHtml(res, null); var el = w.firstChild;
     /* 같은 문장이 두 번 보이지 않게: '연구 방법' 칸 안에 4갈래로 나눠 넣고, 원래 문장 목록은 [원래 순서로 보기]로 접어 둠 */
     var mrow = rows.filter(function (r) { return /방법/.test(((r.querySelector('.ix-abs-k') || {}).textContent || '')); }).pop();
@@ -257,8 +288,9 @@
       var old = card.querySelector(':scope > .wa-meth');
       if (old && old.getAttribute('data-k') === key) return;
       if (old) old.remove();
-      var secs = evSections(x); if (!secs.length) return;
-      var w = document.createElement('div'); w.innerHTML = methHtml(classify(secs), i); var el = w.firstChild; el.setAttribute('data-k', key);
+      var secs = evSections(x); if (!secs.length) { statBadge(card, { stat: [] }); return; }
+      var cres = classify(secs); statBadge(card, cres);
+      var w = document.createElement('div'); w.innerHTML = methHtml(cres, i); var el = w.firstChild; el.setAttribute('data-k', key);
       var grid = card.querySelector('.ix-ev-grid'); card.insertBefore(el, grid || null);
     });
   }
