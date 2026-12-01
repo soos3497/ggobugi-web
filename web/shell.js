@@ -8,7 +8,7 @@
   if (window.__ggobugiShell) return; window.__ggobugiShell = true;
 
   var LS_P = 'ggobugi_web_patients', LS_SNAP = 'ggobugi_web_snap_', SS_CUR = 'ggobugi_web_cur';
-  var BASE_ID = 'kms';
+  var BASE_ID = 'kms', DEMO_ID = 'kmsdemo', DEMO_FILE = 'web/demo/kms-demo.json';
   var STAGE_IDS = ['historyStart', 'evaluationStage', 'diagnosisStage', 'treatmentPlanStage', 'interventionStage', 'ixStage', 'oxStage'];
   /* 이 파일은 <head> 에서 바로 실행된다 → 기록지(2MB)를 그리기 전에 첫 화면부터 띄움.
      기록지가 필요한 부분(main, 단계 이름표 등)은 문서를 다 읽은 뒤(init) 준비한다. */
@@ -92,9 +92,14 @@
   function defaultBase() {
     return { id: BASE_ID, fixed: true, base: 'fhp', name: '김민수(가상)', age: '22', sex: '남성', job: '대학생 / 과거 축구선수', updated: '' };
   }
+  /* 발표용 완성본: 김민수(가상) 기록을 6 중재 ~ 7 결과까지 끝까지 채운 것 (web/demo/kms-demo.json) */
+  function defaultDemo() {
+    return { id: DEMO_ID, fixed: true, demo: true, base: 'fhp', name: '김민수(발표용)', age: '22', sex: '남성', job: '대학생 / 과거 축구선수', updated: '' };
+  }
   function patients() {
     var a = lsGet(LS_P, []); if (!Array.isArray(a)) a = [];
     if (!a.some(function (p) { return p.id === BASE_ID; })) a.unshift(defaultBase());
+    if (!a.some(function (p) { return p.id === DEMO_ID; })) { var bi = a.findIndex(function (p) { return p.id === BASE_ID; }); a.splice(bi + 1, 0, defaultDemo()); }
     return a;
   }
   function savePatients(a) { lsSet(LS_P, a); }
@@ -125,7 +130,7 @@
     var a = patients();
     a.forEach(function (p) {
       if (p.id !== id) return;
-      p.name = fieldVal('name') || p.name; p.age = fieldVal('age') || p.age; p.sex = fieldVal('sex') || p.sex; p.job = fieldVal('job') || p.job;
+      if (!p.demo) p.name = fieldVal('name') || p.name; p.age = fieldVal('age') || p.age; p.sex = fieldVal('sex') || p.sex; p.job = fieldVal('job') || p.job;
       p.updated = new Date().toISOString();
     });
     savePatients(a);
@@ -159,6 +164,14 @@
         if (snap) {
           window.ptRestoreText(JSON.stringify(snap));
           await wait(900);
+        } else if (p.demo) {
+          /* 발표용: 완성본 파일을 불러와 그대로 복원 (신경학적 재검사 표 값도 함께) */
+          var txt = await fetch(DEMO_FILE, { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; });
+          if (txt) {
+            window.ptRestoreText(txt);
+            try { var dx = (JSON.parse(txt).demoExtra || {}); if (dx.neuro) localStorage.setItem('ggobugi_web_neuro_' + id, JSON.stringify(dx.neuro)); } catch (e) { }
+            await wait(1200);
+          } else toast('발표용 기록 파일을 불러오지 못했습니다. 인터넷 연결을 확인하세요.');
         } else if (!before && id === BASE_ID) {
           /* 처음 연 기본 환자: 기록지가 이미 김민수(가상)로 채워져 있으므로 그대로 씀 */
           await wait(200);
@@ -248,6 +261,13 @@
     renderPatients();
     toast('「' + p.name + '」 환자를 만들었습니다. 카드를 누르면 기록지가 채워집니다.');
   }
+  function resetDemo(id) {
+    if (!realConfirm.call(window, '발표용 기록을 처음 완성본으로 되돌릴까요? 발표 중에 고친 내용은 지워집니다.')) return;
+    try { localStorage.removeItem(LS_SNAP + id); localStorage.removeItem('ggobugi_web_neuro_' + id); } catch (e) { }
+    if (cur() === id) ssSet(SS_CUR, null);
+    savePatients(patients().map(function (p) { return p.id === id ? defaultDemo() : p; }));
+    renderPatients(); toast('발표용 완성본으로 되돌렸습니다. 카드를 누르면 다시 불러옵니다.');
+  }
   function deletePatient(id) {
     var p = getP(id); if (!p || p.fixed) return;
     if (!realConfirm.call(window, '「' + p.name + '」 환자와 이 환자의 기록을 지울까요? 되돌릴 수 없습니다.')) return;
@@ -321,7 +341,7 @@
         (base ? '<small>' + esc(base) + '</small>' : '') +
         '<em>' + (p.id === c ? '지금 열려 있는 환자' : (p.updated ? '마지막 저장 ' + esc(fmtDate(p.updated)) : '아직 작성 전')) + '</em></span>' +
         '<span class="ws-go">열기 →</span></button>' +
-        (p.fixed ? '<span class="ws-fixed">기본 환자</span>' : '<button type="button" class="ws-pdel" data-del="' + esc(p.id) + '" title="환자 지우기" aria-label="환자 지우기">×</button>') +
+        (p.demo ? '<span class="ws-fixed demo">발표용 완성본</span><button type="button" class="ws-preset" data-reset="' + esc(p.id) + '" title="발표 중 고친 내용을 지우고 완성본으로 되돌리기">↺ 처음 상태로</button>' : p.fixed ? '<span class="ws-fixed">기본 환자</span>' : '<button type="button" class="ws-pdel" data-del="' + esc(p.id) + '" title="환자 지우기" aria-label="환자 지우기">×</button>') +
         '</div>';
     }).join('');
     var form = genForm();
@@ -371,6 +391,7 @@
   shell.addEventListener('click', function (e) {
     var o = e.target.closest('[data-open]'); if (o) { openPatient(o.getAttribute('data-open')); return; }
     var d = e.target.closest('[data-del]'); if (d) { deletePatient(d.getAttribute('data-del')); return; }
+    var rs = e.target.closest('[data-reset]'); if (rs) { resetDemo(rs.getAttribute('data-reset')); return; }
     if (e.target.closest('[data-add]')) { addPatient(e.target.closest('form')); return; }
     if (e.target.closest('[data-genrand]')) { genRandomFill(e.target.closest('form')); return; }
     if (e.target.closest('[data-genclear]')) { var fm = e.target.closest('form'); fm.reset(); genPreview(fm); return; }

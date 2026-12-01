@@ -409,3 +409,8 @@ html body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8
 @keyframes waStatFlash{0%,100%{background:transparent}30%,70%{background:#efe8fb}}
 #ptIx .wa-mrow.wa-statflash{animation:waStatFlash 1.8s ease;border-radius:8px}
 @media print{.wa-stat{display:none!important}}
+/* 발표용 완성본 환자 카드 */
+#wsShell .ws-fixed.demo{color:#fff;background:linear-gradient(115deg,#27417f,#3f66cf);border-color:transparent}
+#wsShell .ws-preset{position:absolute;bottom:12px;right:14px;appearance:none;border:1px solid var(--ws-line);background:#fff;border-radius:999px;padding:3px 10px;font:700 11.5px/1.2 var(--ws-sans);color:var(--ws-ink3);cursor:pointer}
+#wsShell .ws-preset:hover{color:#27417f;border-color:#27417f}
+#wsShell .ws-pcard:has(.ws-preset) .ws-popen{padding-bottom:34px}
