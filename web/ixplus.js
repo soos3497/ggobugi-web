@@ -320,13 +320,48 @@
     ['AROM', '스스로 움직이는 범위'], ['PROM', '도움 받아 움직이는 범위'], ['ROM', '움직이는 범위'], ['CCFT', '턱 당기기 운동'], ['관절가동술', '관절을 부드럽게 움직이는 치료'], ['가동술', '관절을 부드럽게 움직이는 치료'], ['도수치료', '손으로 하는 치료'],
     ['신경학적', '신경과 관련된'], ['중재', '치료'], ['회당', '한 번에'], ['배정', '정함'], ['평가자', '치료사'], ['빈도:', '얼마나 자주:'], ['부하', '운동 강도'], ['등척성', '움직이지 않고 힘주는'], ['편심성', '천천히 내리며 버티는'], ['원심성', '천천히 내리며 버티는'],
     ['자세조절', '자세 잡기'], ['견갑골', '어깨뼈'], ['경추', '목뼈'], ['요추', '허리뼈'], ['흉추', '등뼈'], ['대퇴사두근', '허벅지 앞 근육'], ['넙다리네갈래근', '허벅지 앞 근육'], ['둔근', '엉덩이 근육'], ['볼기근', '엉덩이 근육'], ['햄스트링', '허벅지 뒤 근육'], ['뒤넙다리근', '허벅지 뒤 근육'],
-    ['비복근', '종아리 근육'], ['장딴지근', '종아리 근육'], ['회전근개', '어깨 속 근육'], ['회전근띠', '어깨 속 근육'], ['복횡근', '배 속 근육'], ['배가로근', '배 속 근육'], ['코어', '몸통'], ['보행', '걷기'], ['기능적', '일상에서 쓰는'], ['과제 지향', '일상 동작 연습'], ['RPE', '힘든 정도'], ['NRS', '통증 점수'], ['ADL', '일상생활'], ['일상생활활동', '일상생활'], ['신장', '늘이기']]
+    ['비복근', '종아리 근육'], ['장딴지근', '종아리 근육'], ['회전근개', '어깨 속 근육'], ['회전근띠', '어깨 속 근육'], ['복횡근', '배 속 근육'], ['배가로근', '배 속 근육'], ['코어', '몸통'], ['보행', '걷기'], ['기능적', '일상에서 쓰는'], ['과제 지향', '일상 동작 연습'], ['RPE', '힘든 정도'], ['NRS', '통증 점수'], ['ADL', '일상생활'], ['일상생활활동', '일상생활'], ['신장', '늘이기'],
+    /* 개정판 용어 → 쉬운 말 (2026-12-01 추가) */
+    ['돌림근띠', '어깨 속 근육'], ['위등세모근', '목·어깨 뒤 근육'], ['아래등세모근', '등 아래쪽 근육'], ['등세모근', '목·등 뒤 근육'], ['목빗근', '목 앞 옆 근육'], ['깊은목굽힘근', '목 깊은 곳 근육'], ['어깨세모근', '어깨 근육'],
+    ['앞톱니근', '겨드랑이 옆 근육'], ['척추세움근', '등을 세우는 근육'], ['엉덩허리근', '엉덩이 앞쪽 근육'], ['큰볼기근', '엉덩이 근육'], ['중간볼기근', '엉덩이 옆 근육'], ['앞정강근', '정강이 앞 근육'], ['배곧은근', '배 앞 근육'],
+    ['위팔두갈래근', '팔 앞 근육'], ['위팔세갈래근', '팔 뒤 근육'], ['발바닥근막', '발바닥 힘줄막'], ['엉덩관절', '엉덩이 관절'], ['무릎관절', '무릎'], ['발목관절', '발목'], ['어깨관절', '어깨'], ['팔꿉관절', '팔꿈치'],
+    ['머리목굽힘', '턱 당기기'], ['고유수용감각', '몸 위치 감각'], ['위치감각', '몸 위치 감각'], ['감각운동', '감각·움직임'], ['안정화', '흔들리지 않게 잡아 주는'], ['바로 누운 자세', '천장을 보고 누운 자세'], ['엎드린 자세', '배를 대고 누운 자세'],
+    ['보상 작용', '다른 근육이 대신 힘쓰는 것'], ['수축', '힘주기'], ['유산소 운동', '숨이 조금 찰 정도의 운동'], ['증상 민감도', '통증이 예민한 정도'], ['자세 정렬', '바른 자세'], ['재평가', '다시 검사'], ['마름근', '어깨뼈 사이 근육'], ['야간통', '밤에 아픈 것'], ['낙상', '넘어짐'],
+    /* 문장째 자연스럽게 바꾸는 표현 */
+    ['의 보상 작용 없이', '이 대신 힘쓰지 않게 하고'], ['불룩 나오는 보상 작용이 보이면', '불룩 나오면'], ['수축 강도', '힘주는 정도'], ['수축합니다', '힘을 줍니다'], ['근력 저하', '힘 빠짐'], ['부하가 커지고', '무리가 가고'], ['운동 부하', '운동 양'],
+    ['버티며 정적 균형을 유지합니다', '버티며 균형을 잡습니다'], ['동적 균형으로 진행합니다', '움직이면서 균형 잡기로 넘어갑니다'], ['걷는 유산소 운동을 합니다', '걷습니다 (숨이 조금 찰 정도로)'], ['(유산소 운동)', '(숨이 조금 찰 정도로)'], ['(머리목굽힘 운동)', '']]
     .sort(function (a, b) { return b[0].length - a[0].length; });
   var TERM_RE = new RegExp(TERMS.map(function (t) { return t[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|'), 'g');
   var TERM_MAP = {}; TERMS.forEach(function (t) { TERM_MAP[t[0]] = t[1]; });
+  /* 가정통신문은 개정판 해부학·의학 용어로 보여 줌 (예: 대퇴사두근 → 넙다리네갈래근). [쉬운 말] 버튼을 누르면 화면·인쇄만 쉬운 말로 — 적어 둔 글은 그대로라 언제든 왔다 갔다 가능 */
+  var OLDNEW = [['대퇴사두근', '넙다리네갈래근'], ['햄스트링', '뒤넙다리근'], ['슬괵근', '뒤넙다리근'], ['대둔근', '큰볼기근'], ['중둔근', '중간볼기근'], ['둔근', '볼기근'], ['비복근', '장딴지근'], ['전경골근', '앞정강근'], ['장요근', '엉덩허리근'],
+    ['상부 승모근', '위등세모근'], ['하부 승모근', '아래등세모근'], ['승모근', '등세모근'], ['흉쇄유돌근', '목빗근'], ['삼각근', '어깨세모근'], ['전거근', '앞톱니근'], ['견갑골', '어깨뼈'], ['쇄골', '빗장뼈'], ['경추', '목뼈'], ['흉추', '등뼈'], ['요추', '허리뼈'], ['천골', '엉치뼈'],
+    ['고관절', '엉덩관절'], ['슬관절', '무릎관절'], ['족관절', '발목관절'], ['견관절', '어깨관절'], ['주관절', '팔꿉관절'], ['회전근개', '돌림근띠'], ['회전근띠', '돌림근띠'], ['복횡근', '배가로근'], ['복직근', '배곧은근'], ['척추기립근', '척추세움근'],
+    ['심부경부굴곡근', '깊은목굽힘근'], ['심부목굴곡근', '깊은목굽힘근'], ['이두근', '위팔두갈래근'], ['삼두근', '위팔세갈래근'], ['족저근막', '발바닥근막'], ['거북목 자세', '전방머리자세'], ['거북목', '전방머리자세']]
+    .sort(function (a, b) { return b[0].length - a[0].length; });
+  var OLD_RE = new RegExp(OLDNEW.map(function (t) { return t[0]; }).join('|'), 'g'), OLD_MAP = {}; OLDNEW.forEach(function (t) { OLD_MAP[t[0]] = t[1]; });
+  function termMode(e) { return (e && e.termMode) === 'plain' ? 'plain' : 'pro'; }
+  /* 바꾼 말 뒤의 조사(을/를·이/가·은/는·으로/로·과/와)를 받침에 맞게 고침 */
+  function batchim(w) { var c = String(w).slice(-1).charCodeAt(0); if (c < 0xAC00 || c > 0xD7A3) return { has: false, rieul: false }; var j = (c - 0xAC00) % 28; return { has: j !== 0, rieul: j === 8 }; }
+  function josa(w, j) {
+    var b = batchim(w);
+    if (j === '으로' || j === '로') return b.has && !b.rieul ? '으로' : '로';
+    if (j === '을' || j === '를') return b.has ? '을' : '를';
+    if (j === '이' || j === '가') return b.has ? '이' : '가';
+    if (j === '은' || j === '는') return b.has ? '은' : '는';
+    if (j === '과' || j === '와') return b.has ? '과' : '와';
+    return j;
+  }
+  var TERM_RE_J = new RegExp('(' + TERM_RE.source + ')(으로|을|를|은|는|과|와|이|가)?', 'g');
+  function conv(s, mode) {
+    s = String(s == null ? '' : s).replace(OLD_RE, function (m) { return OLD_MAP[m]; });
+    if (mode !== 'plain') return s;
+    s = s.replace(TERM_RE_J, function (m, t, j) { var r = TERM_MAP[t]; return j ? r + josa(r, j) : r; });
+    return s.replace(/([가-힣A-Za-z]+(?: [가-힣A-Za-z]+)?)\(\1\)(으로|로|을|를|은|는|과|와|이|가)?/g, function (m, w, j) { return j ? w + josa(w, j) : w; }).replace(/([을를]) 힘을 줍니다/g, '에 힘을 줍니다');
+  }
   var FIELDS = ['explain', 'daily', 'caution', 'worse'], RFIELDS = ['name', 'method', 'reps', 'freq', 'pos', 'tip'];
   function eachText(e, fn) { FIELDS.forEach(function (k) { fn(e, k); }); (e.rows || []).forEach(function (r) { RFIELDS.forEach(function (k) { fn(r, k); }); }); }
-  function foundTerms(e) { var seen = {}, out = []; eachText(e, function (o, k) { String(o[k] || '').replace(TERM_RE, function (m) { if (!seen[m]) { seen[m] = 1; out.push(m); } return m; }); }); return out; }
+  function foundTerms(e) { var seen = {}, out = []; eachText(e, function (o, k) { conv(o[k] || '', 'pro').replace(TERM_RE, function (m) { if (!seen[m]) { seen[m] = 1; out.push(m); } return m; }); }); return out; }
   function plainAll() {
     var S = St(); if (!S || !S.edu) return; var e = S.edu, snap = { f: {}, r: [] };
     FIELDS.forEach(function (k) { snap.f[k] = e[k]; }); (e.rows || []).forEach(function (r) { var o = {}; RFIELDS.forEach(function (k) { o[k] = r[k]; }); snap.r.push(o); });
@@ -413,7 +448,7 @@
   function lines(t) { return String(t || '').split('\n').map(function (s) { return s.trim(); }).filter(function (s) { return s && !/^📚/.test(s); }); }
   function steps(t) { var L = lines(t); if (L.length === 1) { var s = L[0].split(/(?<=[.다요])\s+(?=\S)/).filter(Boolean); if (s.length > 1) return s; } return L; }
   function hlLetter(S, mark) {
-    var e = S.edu || {}, T = function (s) { var h = esc(s); return mark ? h.replace(TERM_RE, function (m) { return '<mark class="t">' + m + '</mark>'; }) : h; };
+    var e = S.edu || {}, tm = termMode(e), T = function (s) { var h = esc(conv(s, tm)); return mark && tm === 'pro' ? h.replace(TERM_RE, function (m) { return '<mark class="t">' + m + '</mark>'; }) : h; };
     var nameEl = document.querySelector('main [name="name"]'), pname = nameEl ? String(nameEl.value || '').trim() : '';
     var d = new Date(), date = d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
     var o = '<div class="paper' + (e.bigFont ? ' big' : '') + '">';
@@ -453,6 +488,7 @@
     '.pl-l{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.pl-l span{font-size:12px;background:#fff;border:1px solid #e9d38a;border-radius:6px;padding:3px 8px;color:#3d3420}.pl-l span b{font-weight:800}',
     '.pl-n{font-size:12px;color:#6d5a1c;margin-top:6px}.pl-n mark{background:#ffe680}',
     '.ok{font-size:12.5px;color:#1f6b43;font-weight:700}',
+    '.tseg{display:inline-flex;background:#efe5bf;border-radius:999px;padding:3px;gap:2px}.tseg button{all:unset;cursor:pointer;font-size:12.5px;font-weight:800;color:#6d5a1c;padding:6px 12px;border-radius:999px}.tseg button.on{background:#27417f;color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.15)}',
     '.st{padding:14px 0 18px;overflow:hidden}.zw{transform-origin:top left}',
     '.paper{box-shadow:0 6px 24px rgba(0,0,0,.12)}',
     '.foot{font-size:12px;color:#5b6478;padding:0 16px 14px}.foot mark{background:#ffe680}'
@@ -461,9 +497,14 @@
   var HLF = { preview: true, list: true }, EDF = {};
   function hlHtml(S) {
     var e = S.edu || {}, f = foundTerms(e), fold = HLF.list;
-    var pl = '<div class="pl"><div class="pl-h"><b>🔤 쉬운 말 점검</b><small>' + (f.length ? '전문용어 ' + f.length + '종류' : '') + '</small>' + (f.length ? '<button type="button" class="btn g" data-pf style="padding:4px 9px;font-size:12px">' + (fold ? '목록 펼치기 ▾' : '목록 접기 ▴') + '</button>' : '') + '<span class="sp"></span>' +
-      (e._plainUndo ? '<button type="button" class="btn g" data-undo>↩ 바꾸기 전으로 되돌리기</button>' : '') + (f.length ? '<button type="button" class="btn" data-plain>모두 쉬운 말로 바꾸기</button>' : '') + '</div>' +
-      (f.length ? (fold ? '' : '<div class="pl-l">' + f.map(function (t) { return '<span>' + esc(t) + ' → <b>' + esc(TERM_MAP[t]) + '</b></span>'; }).join('') + '</div>') + '<div class="pl-n">아래 미리보기의 <mark>노란 표시</mark>가 이 말들이에요. 바꾼 뒤 문장이 어색하면 ① 교육 내용·② 가정운동 칸에서 직접 다듬어 주세요.</div>' : '<div class="ok">✔ 남은 전문용어가 없어요. 환자가 읽기 쉬운 말이에요.</div>') + '</div>';
+    /* 용어 보기: [전문 용어(개정판)] ↔ [쉬운 말] — 화면·인쇄만 바뀌고 적어 둔 글은 그대로 */
+    var tm = termMode(e);
+    var seg = '<span class="tseg" role="group" aria-label="가정통신문 용어"><button type="button" data-term="pro" class="' + (tm === 'pro' ? 'on' : '') + '">📘 전문 용어 (개정판)</button><button type="button" data-term="plain" class="' + (tm === 'plain' ? 'on' : '') + '">🔤 쉬운 말</button></span>';
+    var pl = '<div class="pl"><div class="pl-h"><b>🔤 용어</b><small>' + (tm === 'plain' ? '지금 쉬운 말로 보여 주는 중 · 인쇄도 쉬운 말로 나와요' : (f.length ? '쉬운 말로 바꿀 수 있는 전문용어 ' + f.length + '종류' : '바꿀 전문용어 없음')) + '</small>' +
+      (tm === 'pro' && f.length ? '<button type="button" class="btn g" data-pf style="padding:4px 9px;font-size:12px">' + (fold ? '목록 펼치기 ▾' : '목록 접기 ▴') + '</button>' : '') + '<span class="sp"></span>' +
+      (e._plainUndo ? '<button type="button" class="btn g" data-undo>↩ 예전에 바꾼 글 되돌리기</button>' : '') + seg + '</div>' +
+      (tm === 'pro' ? (f.length ? (fold ? '' : '<div class="pl-l">' + f.map(function (t) { return '<span>' + esc(t) + ' → <b>' + esc(TERM_MAP[t]) + '</b></span>'; }).join('') + '</div>') + '<div class="pl-n">개정판 용어로 보여 주고 있어요(예: 대퇴사두근 → 넙다리네갈래근). 아래 <mark>노란 표시</mark>는 [🔤 쉬운 말]을 누르면 쉬운 말로 바뀌는 말이에요.</div>' : '<div class="ok">✔ 쉬운 말로 바꿀 전문용어가 없어요.</div>')
+        : '<div class="pl-n">[📘 전문 용어 (개정판)]을 누르면 다시 전문 용어로 돌아가요. 문장이 어색하면 ① 교육 내용·② 가정운동 칸에서 직접 다듬어 주세요.</div>') + '</div>';
     /* 2026-12-01 사용자 요청: 가정통신문 미리보기는 접지 않고 늘 펼쳐 둠 (쉬운 말 목록만 처음에 접힘) */
     var pv = false;
     return '<div class="w"><div class="h"><b>환자용 안내문 미리보기</b><small>가정통신문 형식 · 인쇄하면 이 모양 그대로 나와요' + (pv ? ' · 운동 ' + (e.rows || []).length + '개' + (f.length ? ' · 전문용어 ' + f.length + '종류 남음' : ' · 쉬운 말 점검 통과') : ' · 위에서 고치면 바로 바뀌어요') + '</small><span class="sp"></span>' +
@@ -519,7 +560,7 @@
     if (e.type === 'change' && t.hasAttribute && t.hasAttribute('data-big')) { var S = St(); S.edu.bigFont = !!t.checked; saveS(); ensureT4(true); return; }
     if (e.type !== 'click') return;
     if (t.closest('[data-print]')) printLetter();
-    else if (t.closest('[data-plain]')) plainAll();
+    else if (t.closest('[data-term]')) { var S2 = St(); if (S2 && S2.edu) { S2.edu.termMode = t.closest('[data-term]').getAttribute('data-term'); saveS(); ensureT4(true); toast(S2.edu.termMode === 'plain' ? '가정통신문을 쉬운 말로 보여 줘요' : '가정통신문을 개정판 전문 용어로 보여 줘요'); } }
     else if (t.closest('[data-undo]')) plainUndo();
     else if (t.closest('[data-pf]')) { HLF.list = !HLF.list; ensureT4(true); }
   }
@@ -555,7 +596,105 @@
     setTimeout(function () { try { ensureT4(true); } catch (x) { } }, 30);
   });
 
-  function tick() { try { ensureBoard(); } catch (e) { console.warn('[ixplus] board', e); } try { ensureT4(); } catch (e) { console.warn('[ixplus] letter', e); } }
+  /* ================= 3) 7 결과: 결과 지표 그래프 + 수치 칸 접기 =================
+     지표마다 작은 그래프(초기 → 4주 → 8주, 점선 = 단기·장기 목표). 값은 기록지 칸(out.mid/end/tgt)과 초기값 글자를 그대로 읽기만 함.
+     수치 입력·해석 칸(#oxTbl)은 처음에 접어 두고 [펼치기]로 엶 (지우지 않음, 인쇄 때는 펼쳐서 나옴). 그래프 카드를 누르면 그 지표 칸을 펼쳐 보여 줌. */
+  var OX_CSS = [
+    ':host{all:initial;display:block;font-family:"Pretendard Variable","Noto Sans KR","Malgun Gothic",sans-serif;color:#2b3245}', '*{box-sizing:border-box}',
+    '.hd{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:4px 0 10px}.hd b{font-size:15px;font-weight:800}.hd .sp{flex:1}',
+    '.sum{display:flex;gap:6px;flex-wrap:wrap}.sum span{font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;background:#f1f3f7;color:#46566f;border:1px solid #e3e8f0}.sum span.g{background:#e6f5ec;color:#1f6b43;border-color:#a9dbbd}',
+    '.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}',
+    '.c{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;background:#fff;border:1px solid #e3e8f0;border-radius:14px;padding:10px 12px 9px;transition:border-color .15s,box-shadow .15s}',
+    '.c:hover{border-color:#9db4f2;box-shadow:0 4px 14px rgba(39,65,127,.10)}.c:focus-visible{outline:3px solid #5380f0;outline-offset:2px}',
+    '.t{font-size:13.5px;font-weight:800;line-height:1.3;color:#1d2a44}.d{font-size:11.5px;color:#6b7a90;margin-top:1px}',
+    '.c svg{display:block;width:100%;height:auto;margin:4px 0 2px;overflow:visible}',
+    '.f{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:12px;color:#46566f}.f b{font-weight:800;color:#1d2a44}',
+    '.tag{font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px;border:1px solid}.tag.ok{color:#1f6b43;background:#e6f5ec;border-color:#a9dbbd}.tag.no{color:#8a5a00;background:#fff6dd;border-color:#f1d37a}.tag.na{color:#6b7a90;background:#f1f3f7;border-color:#dde2ea}',
+    '.empty{font-size:12px;color:#8a94a6;padding:26px 0;text-align:center}',
+    '@media (max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:620px){.grid{grid-template-columns:1fr}}'
+  ].join('\n');
+  function oxNum(v) { if (v == null) return null; var s = String(v).replace(/,/g, '').trim(); if (s === '') return null; var n = parseFloat(s); return isNaN(n) ? null : n; }
+  function oxData() {
+    return $$('#oxTbl .ox-ind').map(function (d) {
+      var k = d.getAttribute('data-k'), g = function (b) { var e = d.querySelector('[data-b="' + b + '"]'); return e ? oxNum(e.value) : null; };
+      var sub = ((d.querySelector('.ox-ih .ix-mini') || {}).textContent || '').trim();
+      return {
+        k: k, name: ((d.querySelector('.ox-ih b') || {}).textContent || k).trim(), sub: sub, low: /낮을수록/.test(sub), unit: (sub.split('·')[1] || '').trim(),
+        v: [oxNum(((d.querySelector('.ox-grid .ox-v') || {}).textContent || '')), g('out.mid.' + k), g('out.end.' + k)],
+        ts: g('out.tgt.' + k + '.s'), tl: g('out.tgt.' + k + '.l'),
+        chg: ((d.querySelector('[data-chg]') || {}).textContent || '').trim(),
+        tags: $$('[data-tags] .ox-tag', d).map(function (t) { return [t.textContent.trim(), t.classList.contains('ok') ? 'ok' : /출처/.test(t.textContent) ? 'na' : 'no']; }),
+        r8: (((d.querySelector('[data-r8]') || {}).textContent || '').match(/-?\d+(\.\d+)?%/) || [''])[0]
+      };
+    });
+  }
+  function fmtN(n) { return n == null ? '' : (Math.round(n * 10) / 10).toString(); }
+  function oxSvg(o) {
+    var W = 280, H = 118, x0 = 40, x1 = 262, y0 = 14, y1 = 88, X = [x0, (x0 + x1) / 2, x1], vals = o.v.concat([o.ts, o.tl]).filter(function (n) { return n != null; });
+    if (o.v[0] == null || (o.v[1] == null && o.v[2] == null)) return '<div class="empty">아직 4주·8주 값을 적지 않았어요</div>';
+    var lo = Math.min.apply(0, vals), hi = Math.max.apply(0, vals); if (lo === hi) { lo -= 1; hi += 1; } var pad = (hi - lo) * .12; lo -= pad; hi += pad;
+    var Y = function (n) { return y1 - (n - lo) / (hi - lo) * (y1 - y0); }, s = '';
+    s += '<line x1="' + x0 + '" y1="' + y1 + '" x2="' + x1 + '" y2="' + y1 + '" stroke="#dfe5ee"/><line x1="' + x0 + '" y1="' + y0 + '" x2="' + x1 + '" y2="' + y0 + '" stroke="#f0f3f8"/>';
+    s += '<text x="' + (x0 - 6) + '" y="' + (y0 + 4) + '" font-size="10" fill="#8a94a6" text-anchor="end">' + fmtN(hi - pad) + '</text><text x="' + (x0 - 6) + '" y="' + (y1 + 3) + '" font-size="10" fill="#8a94a6" text-anchor="end">' + fmtN(lo + pad) + '</text>';
+    ['초기', '4주', '8주'].forEach(function (l, i) { s += '<text x="' + X[i] + '" y="' + (H - 6) + '" font-size="11" fill="#6b7a90" text-anchor="middle">' + l + '</text>'; });
+    /* 목표 = 그 시점의 짧은 점선 + '목표' 글자 */
+    [[o.ts, 1, '단기목표'], [o.tl, 2, '장기목표']].forEach(function (t) { if (t[0] == null) return; var x = X[t[1]], y = Y(t[0]); s += '<line x1="' + (x - 22) + '" y1="' + y + '" x2="' + (x + 22) + '" y2="' + y + '" stroke="#8a94a6" stroke-width="1.5" stroke-dasharray="4 3"><title>' + t[2] + ' ' + fmtN(t[0]) + '</title></line><text x="' + (x - 25) + '" y="' + (y + (t[1] === 2 ? 12 : -4)) + '" font-size="9.5" fill="#8a94a6" text-anchor="end">' + (t[1] === 2 ? '8주 ' : '4주 ') + '목표 ' + fmtN(t[0]) + '</text>'; });
+    var pts = o.v.map(function (n, i) { return n == null ? null : [X[i], Y(n), n, i]; }).filter(Boolean);
+    s += '<polyline points="' + pts.map(function (p) { return p[0] + ',' + p[1]; }).join(' ') + '" fill="none" stroke="#3f66cf" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+    var lab = ['초기', '4주', '8주'];
+    pts.forEach(function (p, j) {
+      s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="4.5" fill="#3f66cf" stroke="#fff" stroke-width="2"/>';
+      if (j === 0 || j === pts.length - 1) s += '<text x="' + p[0] + '" y="' + (p[1] - 9) + '" font-size="11" font-weight="800" fill="#1d2a44" text-anchor="' + (j === 0 ? 'start' : 'end') + '">' + fmtN(p[2]) + '</text>';
+      s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="13" fill="transparent"><title>' + lab[p[3]] + ': ' + fmtN(p[2]) + (o.unit && o.unit.charAt(0) === '/' ? o.unit : o.unit ? ' ' + o.unit : '') + '</title></circle>';
+    });
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(o.name + ': 초기 ' + fmtN(o.v[0]) + ', 4주 ' + fmtN(o.v[1]) + ', 8주 ' + fmtN(o.v[2])) + '">' + s + '</svg>';
+  }
+  function oxHtml(D) {
+    var done = D.filter(function (o) { return o.v[2] != null; }).length, mc = D.filter(function (o) { return o.tags.some(function (t) { return t[1] === 'ok' && /MCID/.test(t[0]); }); }).length;
+    var got = D.filter(function (o) { return /^(\d{3,}|100)/.test(o.r8); }).length;
+    return '<div class="hd"><b>📈 결과 지표 그래프</b><span class="sum"><span>측정한 지표 ' + done + ' / ' + D.length + '</span><span class="g">✓ MCID 넘음 ' + mc + '</span><span class="g">✓ 8주 목표 도달 ' + got + '</span></span><span class="sp"></span></div>' +
+      '<div class="grid">' + D.map(function (o) {
+        var tags = o.tags.slice(0, 2).map(function (t) { return '<span class="tag ' + t[1] + '">' + (t[1] === 'ok' ? '✓ ' : t[1] === 'no' ? '! ' : '') + esc(t[0]) + '</span>'; }).join('');
+        return '<button type="button" class="c" data-oxk="' + esc(o.k) + '" title="눌러서 이 지표의 수치·해석 칸 보기"><span class="t">' + esc(o.name) + '</span><span class="d">' + esc(o.sub) + (o.low ? ' ↓' : ' ↑') + '</span>' + oxSvg(o) +
+          '<span class="f">' + (o.chg ? '<b>' + esc(o.chg.replace(/\s*\(초기→8주\)/, '')) + '</b>' : '') + (o.r8 ? '<span>8주 달성률 ' + esc(o.r8) + '</span>' : '') + tags + '</span></button>';
+      }).join('') + '</div>';
+  }
+  var oxSig = '', OXOPEN = false;
+  function ensureOx() {
+    var tbl = $('#oxTbl'); if (!tbl || !tbl.querySelector('.ox-ind')) return;
+    var host = $('#waOxChart'), bar = $('#waOxFold');
+    if (!host || host.nextElementSibling !== bar || bar.nextElementSibling !== tbl) {
+      if (host) host.remove(); if (bar) bar.remove();
+      host = document.createElement('div'); host.id = 'waOxChart'; host.setAttribute('data-ix-own', '');
+      bar = document.createElement('div'); bar.id = 'waOxFold'; bar.setAttribute('data-ix-own', '');
+      tbl.parentNode.insertBefore(host, tbl); tbl.parentNode.insertBefore(bar, tbl);
+      var sr = host.attachShadow({ mode: 'open' }); sr.innerHTML = '<style>' + OX_CSS + '</style><div id="r"></div>';
+      sr.addEventListener('click', function (e) { var c = e.target.closest('[data-oxk]'); if (c) oxGo(c.getAttribute('data-oxk')); });
+      oxSig = '';
+    }
+    tbl.classList.toggle('wa-oxfold', !OXOPEN);
+    var n = tbl.querySelectorAll('.ox-ind').length;
+    var bh = '<button type="button" class="wa-oxbtn" data-oxfold>' + (OXOPEN ? '📋 수치 입력·해석 칸 접기 ▴' : '📋 수치 입력·해석 칸 펼치기 ▾') + '</button><span>지표 ' + n + '개의 초기·4주·8주 값, 목표, MCID 판정, 임상적 해석을 적는 칸이에요' + (OXOPEN ? '' : ' (그래프 카드를 누르면 그 지표가 펼쳐져요)') + '</span>';
+    if (bar.getAttribute('data-h') !== bh) { bar.innerHTML = bh; bar.setAttribute('data-h', bh); }
+    var D = oxData(), sig = JSON.stringify(D);
+    if (sig !== oxSig) { oxSig = sig; host.shadowRoot.getElementById('r').innerHTML = oxHtml(D); }
+  }
+  function oxGo(k) {
+    OXOPEN = true; ensureOx();
+    var d = $('#oxTbl .ox-ind[data-k="' + k + '"]'); if (d) { d.scrollIntoView({ behavior: 'smooth', block: 'center' }); flash(d); }
+  }
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-oxfold]'); if (b) { OXOPEN = !OXOPEN; ensureOx(); } });
+  document.addEventListener('input', function (e) { if (e.target.closest && e.target.closest('#oxTbl')) { clearTimeout(ensureOx._t); ensureOx._t = setTimeout(function () { try { ensureOx(); } catch (x) { } }, 300); } });
+  css.textContent += '\n' + [
+    'html body #ptOx #waOxChart{display:block;margin:6px 0 10px}',
+    'html body #ptOx #waOxFold{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:4px 0 14px;padding:10px 12px;border:1px dashed #c9d3e2;border-radius:12px;background:#f8fafd}',
+    'html body #ptOx #waOxFold span{font-size:12.5px;color:#6b7a90!important;-webkit-text-fill-color:#6b7a90!important}',
+    'html body #ptOx #waOxFold .wa-oxbtn{appearance:none;border:1px solid #27417f!important;background:#fff!important;color:#27417f!important;-webkit-text-fill-color:#27417f!important;font:800 13px/1.2 "Noto Sans KR","Malgun Gothic",sans-serif;border-radius:9px;padding:8px 12px;cursor:pointer;box-shadow:none!important;margin:0!important}',
+    'html body #ptOx #oxTbl.wa-oxfold{display:none!important}',
+    '@media print{html body #ptOx #oxTbl.wa-oxfold{display:block!important}#waOxFold{display:none!important}}'
+  ].join('\n');
+
+  function tick() { try { ensureBoard(); } catch (e) { console.warn('[ixplus] board', e); } try { ensureT4(); } catch (e) { console.warn('[ixplus] letter', e); } try { ensureOx(); } catch (e) { console.warn('[ixplus] ox', e); } }
   (function watch() {
     var ix = document.getElementById('ptIx'); if (!ix) { setTimeout(watch, 800); return; }
     var t = null; new MutationObserver(function (ms) { if (ms.every(function (m) { return m.target.closest && m.target.closest('#waHxEd,#waEvbHost,#waEvbHost3,#waHlHost,#waSrcWrap'); })) return; clearTimeout(t); t = setTimeout(tick, 140); }).observe(ix, { childList: true, subtree: true });
