@@ -87,6 +87,18 @@
     if (/review|고찰/i.test(s)) return ['문헌 고찰', 'oth'];
     return ['설계 미확인', 'oth'];
   }
+  /* 근거 세기 순서 (왼쪽일수록 센 근거): 메타분석 > 체계적 고찰 > 진료지침 > RCT > 코호트 > 관찰 > 문헌 고찰 > 미확인, 같으면 최신 먼저 */
+  var DRANK = { '메타분석': 0, '체계적 고찰': 1, '진료지침': 2, 'RCT': 3, '코호트': 4, '관찰 연구': 5, '문헌 고찰': 6, '설계 미확인': 7 };
+  function evOrder(ev) { return ev.map(function (e, j) { return j; }).sort(function (a, b) { var x = DRANK[designOf(ev[a])[0]], y = DRANK[designOf(ev[b])[0]]; return x - y || (+ev[b].year || 0) - (+ev[a].year || 0) || a - b; }); }
+  /* 논문 칸 아래 한국어 한 줄 주제 (제목·중재군 칸의 단서어로 자동 · 없으면 한국어 제목 앞부분) */
+  var TOPIC = [[/pain (neuro)?science education|pain education|education.{0,40}exercise|exercise.{0,30}education/i, '통증 교육 + 운동'], [/manual therapy versus|manual therapy vs|versus.{0,30}exercise.{0,20}manual/i, '도수치료 vs 운동'],
+    [/manual|mobili[sz]ation|manipulation/i, '도수치료·가동술'], [/deep (cervical )?(neck )?flexor|craniocervical|DNF/i, '깊은목굽힘근 운동'], [/scapula|shoulder girdle|scapulothoracic/i, '어깨뼈 안정화 운동'],
+    [/propriocept|sensorimotor|joint position|kinesthe/i, '감각운동·위치감각 훈련'], [/balance|postural (control|stability)|posturograph/i, '균형·자세조절 훈련'], [/gait|walking/i, '걷기·보행'],
+    [/motor control|stabili[sz]ation exercise/i, '운동조절·안정화 운동'], [/strength|resistance|endurance training/i, '근력·지구력 운동'], [/types? of exercise|exercise types|different exercise/i, '운동 종류별 효과'],
+    [/ergonom|workplace|office|work-?station/i, '작업환경 조정'], [/return to (work|activity)|graded (activity|exposure)|activity pacing/i, '단계적 활동 복귀'], [/digital|telehealth|app-based|online/i, '디지털·원격 운동'],
+    [/micro-?exercise|exercise breaks?/i, '짧은 운동(미세운동)'], [/home exercise|home-based/i, '가정운동 프로그램'], [/tactile|oculomotor|eye movement/i, '감각·눈 운동 훈련'], [/thoracic (flexibility|mobility)|thoracic spine/i, '등뼈 유연성 운동'],
+    [/stretch/i, '스트레칭'], [/posture|forward head/i, '자세 교정'], [/exercise|training/i, '운동 치료']];
+  function topicOf(e) { var s = [e.title, (e.f || {}).ig].join(' '); for (var i = 0; i < TOPIC.length; i++) if (TOPIC[i][0].test(s)) return TOPIC[i][1]; var k = String(e.titleKo || '').trim(); return k ? (k.length > 14 ? k.slice(0, 14) + '…' : k) : ''; }
   function who(e) { var a = String(e.authors || '').split(/[,;]/)[0].trim(); a = a.replace(/\s+[A-Z]{1,3}$/, ''); return (a || '저자 미상') + (/[,;]/.test(e.authors || '') || /외/.test(e.authors || '') ? ' 외' : '') + (e.year ? ' ' + e.year : ''); }
   function boardData(S) {
     var ev = S.ev || [], cards = S.cards || [], ids = {};
@@ -129,6 +141,8 @@
     'td:first-child a{color:#1d2a44;font-weight:800;text-decoration:none;border-bottom:1px dashed #9aa7bd;cursor:pointer}td:first-child a:hover{color:#3f66cf}',
     'td:first-child small{display:block;font-size:11.5px;color:#6b7a90;margin-top:3px;line-height:1.4}',
     '.ph{cursor:pointer;min-width:104px}.ph b{display:block;font-size:12.5px;color:#1d2a44;border-bottom:1px dashed #9aa7bd;display:inline-block}.ph:hover b{color:#3f66cf}',
+    '.tp{display:block;margin:3px auto 0;font-size:11px;font-weight:700;color:#46566f;line-height:1.3;max-width:120px;word-break:keep-all}',
+    '.ordnote{font-size:11.5px;color:#6b7a90;margin:-2px 0 8px}.ordnote b{color:#2b3245}',
     '.ds{display:inline-block;margin-top:4px;font-size:10.5px;font-weight:800;color:#fff;background:var(--c);border-radius:5px;padding:1px 6px}',
     '.pmc{display:inline-block;margin:4px 0 0 3px;font-size:10px;font-weight:900;color:#1f7a4d;background:#e5f6ec;border:1px solid #9fd8b6;border-radius:5px;padding:0 5px}',
     '.zero{display:block;font-size:10.5px;color:#b45309;margin-top:2px}',
@@ -185,11 +199,13 @@
       var badge = function (r) { return r.n >= 2 ? '<button type="button" class="st ok" data-st="' + r.i + '">✔ 충분 · ' + r.n + '편</button>' : r.n === 1 ? '<button type="button" class="st mid" data-st="' + r.i + '">보강 필요 · 1편 ＋찾기</button>' : '<button type="button" class="st no" data-st="' + r.i + '">🔍 근거 찾기</button>'; };
       var sub = function (r) { return esc(r.c.cls || '') + (r.prob ? ' · 문제 ' + (r.pi >= 0 ? (r.pi + 1) + '. ' : '') + esc(r.prob) : ''); };
       var colN = ev.map(function (e) { return R.filter(function (r) { return r.link.indexOf(e.id) >= 0; }).length; });
+      var ORD = evOrder(ev), EVS = ORD.map(function (j) { return ev[j]; });
       o += '<div class="sec"><div class="sec-h">연결 매트릭스 <small><b>중재 이름</b> → ③ 카드로 이동 · <b>상태 배지</b> → ② 그 중재의 문제로 근거 더 찾기 · <b>논문 이름</b> → 근거 목록의 논문 · <b>칸</b> → 연결 ■ / 해제</small></div>';
-      o += '<div class="tw"><table><thead><tr><th>중재 프로그램</th><th>근거 상태</th>' + ev.map(function (e, j) { var d = designOf(e); return '<th class="ph ' + d[1] + '" data-pv="' + j + '" title="' + esc(e.titleKo || e.title || '') + '"><b>' + esc(who(e)) + '</b><br><span class="ds">' + d[0] + '</span>' + (e.pmcid ? '<span class="pmc">FULL TEXT</span>' : '') + (colN[j] ? '' : '<span class="zero">미연결</span>') + '</th>'; }).join('') + '</tr></thead><tbody>';
-      o += R.map(function (r) { return '<tr><td><a data-go="' + r.i + '">' + (r.i + 1) + '. ' + esc(r.c.name || '(이름 없는 중재)') + '</a><small>' + sub(r) + '</small></td><td>' + badge(r) + '</td>' + ev.map(function (e, j) { var on = r.link.indexOf(e.id) >= 0; return '<td class="cell ' + designOf(e)[1] + '" data-c="' + r.i + '" data-p="' + j + '" title="' + (on ? '연결 해제' : '연결하기') + '">' + (on ? '<i class="sq"></i>' : '<span class="dt">·</span>') + '</td>'; }).join('') + '</tr>'; }).join('');
-      o += '</tbody><tfoot><tr><td>논문별 연결 중재 수</td><td>' + R.reduce(function (a, r) { return a + r.n; }, 0) + '건</td>' + colN.map(function (n) { return '<td>' + n + '</td>'; }).join('') + '</tr></tfoot></table></div>';
-      o += '<div class="cards">' + R.map(function (r) { return '<div class="mc"><div class="mc-h"><a data-go="' + r.i + '">' + (r.i + 1) + '. ' + esc(r.c.name || '(이름 없는 중재)') + '</a>' + badge(r) + '</div><small>' + sub(r) + '</small><div class="pp">' + ev.map(function (e, j) { var on = r.link.indexOf(e.id) >= 0; return '<button type="button" class="pc ' + designOf(e)[1] + (on ? ' on' : '') + '" data-c="' + r.i + '" data-p="' + j + '">' + (on ? '■ ' : '＋ ') + esc(who(e)) + '</button>'; }).join('') + '</div></div>'; }).join('') + '</div></div>';
+      o += '<div class="ordnote">논문은 <b>근거가 센 순서</b>로 놓였어요 — 왼쪽부터 메타분석 → 체계적 고찰 → 진료지침 → RCT → 관찰 연구 (같으면 최신 먼저) · 논문 이름에 마우스를 올리면 한국어 제목</div>';
+      o += '<div class="tw"><table><thead><tr><th>중재 프로그램</th><th>근거 상태</th>' + ORD.map(function (j) { var e = ev[j], d = designOf(e), tp = topicOf(e); return '<th class="ph ' + d[1] + '" data-pv="' + j + '" title="' + esc((e.titleKo ? e.titleKo + '\n' : '') + (e.title || '')) + '"><b>' + esc(who(e)) + '</b>' + (tp ? '<span class="tp">' + esc(tp) + '</span>' : '') + '<span class="ds">' + d[0] + '</span>' + (e.pmcid ? '<span class="pmc">FULL TEXT</span>' : '') + (colN[j] ? '' : '<span class="zero">미연결</span>') + '</th>'; }).join('') + '</tr></thead><tbody>';
+      o += R.map(function (r) { return '<tr><td><a data-go="' + r.i + '">' + (r.i + 1) + '. ' + esc(r.c.name || '(이름 없는 중재)') + '</a><small>' + sub(r) + '</small></td><td>' + badge(r) + '</td>' + ORD.map(function (j) { var e = ev[j], on = r.link.indexOf(e.id) >= 0; return '<td class="cell ' + designOf(e)[1] + '" data-c="' + r.i + '" data-p="' + j + '" title="' + (on ? '연결 해제' : '연결하기') + '">' + (on ? '<i class="sq"></i>' : '<span class="dt">·</span>') + '</td>'; }).join('') + '</tr>'; }).join('');
+      o += '</tbody><tfoot><tr><td>논문별 연결 중재 수</td><td>' + R.reduce(function (a, r) { return a + r.n; }, 0) + '건</td>' + ORD.map(function (j) { return '<td>' + colN[j] + '</td>'; }).join('') + '</tr></tfoot></table></div>';
+      o += '<div class="cards">' + R.map(function (r) { return '<div class="mc"><div class="mc-h"><a data-go="' + r.i + '">' + (r.i + 1) + '. ' + esc(r.c.name || '(이름 없는 중재)') + '</a>' + badge(r) + '</div><small>' + sub(r) + '</small><div class="pp">' + ORD.map(function (j) { var e = ev[j], on = r.link.indexOf(e.id) >= 0, tp = topicOf(e); return '<button type="button" class="pc ' + designOf(e)[1] + (on ? ' on' : '') + '" data-c="' + r.i + '" data-p="' + j + '" title="' + esc(e.titleKo || e.title || '') + '">' + (on ? '■ ' : '＋ ') + esc(who(e)) + (tp ? ' · ' + esc(tp) : '') + '</button>'; }).join('') + '</div></div>'; }).join('') + '</div></div>';
     } else o += '<div class="sec"><div class="empty">③ 중재 카드가 아직 없어요. ③ 환자 맞춤 중재 프로그램에서 카드를 만들면 여기에 연결 현황이 나와요.</div></div>';
     return o + '</div></div>';
   }
@@ -448,9 +464,9 @@
     var pl = '<div class="pl"><div class="pl-h"><b>🔤 쉬운 말 점검</b><small>' + (f.length ? '전문용어 ' + f.length + '종류' : '') + '</small>' + (f.length ? '<button type="button" class="btn g" data-pf style="padding:4px 9px;font-size:12px">' + (fold ? '목록 펼치기 ▾' : '목록 접기 ▴') + '</button>' : '') + '<span class="sp"></span>' +
       (e._plainUndo ? '<button type="button" class="btn g" data-undo>↩ 바꾸기 전으로 되돌리기</button>' : '') + (f.length ? '<button type="button" class="btn" data-plain>모두 쉬운 말로 바꾸기</button>' : '') + '</div>' +
       (f.length ? (fold ? '' : '<div class="pl-l">' + f.map(function (t) { return '<span>' + esc(t) + ' → <b>' + esc(TERM_MAP[t]) + '</b></span>'; }).join('') + '</div>') + '<div class="pl-n">아래 미리보기의 <mark>노란 표시</mark>가 이 말들이에요. 바꾼 뒤 문장이 어색하면 ① 교육 내용·② 가정운동 칸에서 직접 다듬어 주세요.</div>' : '<div class="ok">✔ 남은 전문용어가 없어요. 환자가 읽기 쉬운 말이에요.</div>') + '</div>';
-    /* 2026-12-01 사용자 요청: 처음엔 접어 둠 (페이지를 열 때마다 접힌 상태로 시작) */
-    var pv = HLF.preview;
-    return '<div class="w"><div class="h"><button type="button" class="btn g" data-pvf style="padding:6px 11px">' + (pv ? '미리보기 펼치기 ▾' : '미리보기 접기 ▴') + '</button><b>환자용 안내문 미리보기</b><small>가정통신문 형식 · 인쇄하면 이 모양 그대로 나와요' + (pv ? ' · 운동 ' + (e.rows || []).length + '개' + (f.length ? ' · 전문용어 ' + f.length + '종류 남음' : ' · 쉬운 말 점검 통과') : ' · 위에서 고치면 바로 바뀌어요') + '</small><span class="sp"></span>' +
+    /* 2026-12-01 사용자 요청: 가정통신문 미리보기는 접지 않고 늘 펼쳐 둠 (쉬운 말 목록만 처음에 접힘) */
+    var pv = false;
+    return '<div class="w"><div class="h"><b>환자용 안내문 미리보기</b><small>가정통신문 형식 · 인쇄하면 이 모양 그대로 나와요' + (pv ? ' · 운동 ' + (e.rows || []).length + '개' + (f.length ? ' · 전문용어 ' + f.length + '종류 남음' : ' · 쉬운 말 점검 통과') : ' · 위에서 고치면 바로 바뀌어요') + '</small><span class="sp"></span>' +
       '<label><input type="checkbox" data-big' + (e.bigFont ? ' checked' : '') + '>👓 어르신용 큰 글씨</label><button type="button" class="btn" data-print>🖨 안내문 인쇄 (환자용)</button></div>' +
       (pv ? '' : pl + '<div class="st"><div class="zw">' + hlLetter(S, true) + '</div></div><div class="foot"><mark>노란 표시</mark> = 아직 남아 있는 전문용어 (화면에서만 보이고 인쇄되지 않아요)</div>') + '</div>';
   }
@@ -506,7 +522,6 @@
     else if (t.closest('[data-plain]')) plainAll();
     else if (t.closest('[data-undo]')) plainUndo();
     else if (t.closest('[data-pf]')) { HLF.list = !HLF.list; ensureT4(true); }
-    else if (t.closest('[data-pvf]')) { HLF.preview = !HLF.preview; ensureT4(true); }
   }
   /* ④ 운동 그림을 누르면 8 설문도구의 운동 방법 카드(움직이는 그림 + 뼈/근육/사람 + 방법·양)를 팝업으로 */
   function openExPop(id) {
