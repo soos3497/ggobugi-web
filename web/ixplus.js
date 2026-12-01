@@ -655,7 +655,7 @@
     return '<div class="hd"><b>📈 결과 지표 그래프</b><span class="sum"><span>측정한 지표 ' + done + ' / ' + D.length + '</span><span class="g">✓ MCID 넘음 ' + mc + '</span><span class="g">✓ 8주 목표 도달 ' + got + '</span></span><span class="sp"></span></div>' +
       '<div class="grid">' + D.map(function (o) {
         var tags = o.tags.slice(0, 2).map(function (t) { return '<span class="tag ' + t[1] + '">' + (t[1] === 'ok' ? '✓ ' : t[1] === 'no' ? '! ' : '') + esc(t[0]) + '</span>'; }).join('');
-        return '<button type="button" class="c" data-oxk="' + esc(o.k) + '" title="눌러서 이 지표의 수치·해석 칸 보기"><span class="t">' + esc(o.name) + '</span><span class="d">' + esc(o.sub) + (o.low ? ' ↓' : ' ↑') + '</span>' + oxSvg(o) +
+        return '<button type="button" class="c" data-oxk="' + esc(o.k) + '" title="눌러서 이 지표의 수치·판정·해석을 팝업으로 보기"><span class="t">' + esc(o.name) + '</span><span class="d">' + esc(o.sub) + (o.low ? ' ↓' : ' ↑') + '</span>' + oxSvg(o) +
           '<span class="f">' + (o.chg ? '<b>' + esc(o.chg.replace(/\s*\(초기→8주\)/, '')) + '</b>' : '') + (o.r8 ? '<span>8주 달성률 ' + esc(o.r8) + '</span>' : '') + tags + '</span></button>';
       }).join('') + '</div>';
   }
@@ -674,15 +674,35 @@
     }
     tbl.classList.toggle('wa-oxfold', !OXOPEN);
     var n = tbl.querySelectorAll('.ox-ind').length;
-    var bh = '<button type="button" class="wa-oxbtn" data-oxfold>' + (OXOPEN ? '📋 수치 입력·해석 칸 접기 ▴' : '📋 수치 입력·해석 칸 펼치기 ▾') + '</button><span>지표 ' + n + '개의 초기·4주·8주 값, 목표, MCID 판정, 임상적 해석을 적는 칸이에요' + (OXOPEN ? '' : ' (그래프 카드를 누르면 그 지표가 펼쳐져요)') + '</span>';
+    var bh = '<button type="button" class="wa-oxbtn" data-oxfold>' + (OXOPEN ? '📋 수치 입력·해석 칸 접기 ▴' : '📋 수치 입력·해석 칸 펼치기 ▾') + '</button><span>지표 ' + n + '개의 초기·4주·8주 값, 목표, MCID 판정, 임상적 해석을 적는 칸이에요' + (OXOPEN ? '' : ' · 그래프 카드를 누르면 그 지표 수치만 팝업으로 떠요') + '</span>';
     if (bar.getAttribute('data-h') !== bh) { bar.innerHTML = bh; bar.setAttribute('data-h', bh); }
     var D = oxData(), sig = JSON.stringify(D);
     if (sig !== oxSig) { oxSig = sig; host.shadowRoot.getElementById('r').innerHTML = oxHtml(D); }
+    if (OXPOP) oxPopApply();
   }
+  /* 그래프 카드를 누르면 그 지표의 수치 칸만 팝업으로 (2026-12-02 사용자 요청).
+     기록지 칸을 옮기지 않고 그 자리에서 띄움(position:fixed) → 입력·저장은 기록지 그대로. 수치 칸 전체는 평소 접힌 채로 둠. */
+  var OXPOP = '';
   function oxGo(k) {
-    OXOPEN = true; ensureOx();
-    var d = $('#oxTbl .ox-ind[data-k="' + k + '"]'); if (d) { d.scrollIntoView({ behavior: 'smooth', block: 'center' }); flash(d); }
+    var d = $('#oxTbl .ox-ind[data-k="' + k + '"]'); if (!d) return;
+    OXPOP = k; oxPopApply();
+    var bg = $('#waOxBg');
+    if (!bg) { bg = document.createElement('div'); bg.id = 'waOxBg'; document.body.appendChild(bg); }
+    var nm = ((d.querySelector('.ox-ih b') || {}).textContent || '').trim();
+    bg.innerHTML = '<button type="button" class="wa-oxx" data-oxpopclose aria-label="닫기">✕ 닫기</button><span class="wa-oxt">📊 ' + esc(nm) + ' — 수치·판정·해석</span>';
+    document.documentElement.style.overflow = 'hidden';
+    var f = d.querySelector('input'); if (f) setTimeout(function () { try { f.focus({ preventScroll: true }); } catch (x) { } }, 50);
   }
+  function oxPopApply() {
+    var html = document.documentElement;
+    $$('#oxTbl .ox-ind.wa-oxsel').forEach(function (x) { if (x.getAttribute('data-k') !== OXPOP) x.classList.remove('wa-oxsel'); });
+    if (!OXPOP) { html.removeAttribute('data-waoxpop'); return; }
+    var d = $('#oxTbl .ox-ind[data-k="' + OXPOP + '"]'); if (!d) { oxPopClose(); return; }
+    d.classList.add('wa-oxsel'); html.setAttribute('data-waoxpop', OXPOP);
+  }
+  function oxPopClose() { OXPOP = ''; oxPopApply(); var bg = $('#waOxBg'); if (bg) bg.remove(); document.documentElement.style.overflow = ''; }
+  document.addEventListener('click', function (e) { var t = e.target; if (!t.closest) return; if (t.closest('[data-oxpopclose]') || t.id === 'waOxBg') oxPopClose(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && OXPOP) oxPopClose(); });
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-oxfold]'); if (b) { OXOPEN = !OXOPEN; ensureOx(); } });
   document.addEventListener('input', function (e) { if (e.target.closest && e.target.closest('#oxTbl')) { clearTimeout(ensureOx._t); ensureOx._t = setTimeout(function () { try { ensureOx(); } catch (x) { } }, 300); } });
   css.textContent += '\n' + [
@@ -691,6 +711,15 @@
     'html body #ptOx #waOxFold span{font-size:12.5px;color:#6b7a90!important;-webkit-text-fill-color:#6b7a90!important}',
     'html body #ptOx #waOxFold .wa-oxbtn{appearance:none;border:1px solid #27417f!important;background:#fff!important;color:#27417f!important;-webkit-text-fill-color:#27417f!important;font:800 13px/1.2 "Noto Sans KR","Malgun Gothic",sans-serif;border-radius:9px;padding:8px 12px;cursor:pointer;box-shadow:none!important;margin:0!important}',
     'html body #ptOx #oxTbl.wa-oxfold{display:none!important}',
+    /* 지표 수치 팝업 */
+    'html[data-waoxpop] body #ptOx #oxTbl{display:block!important}',
+    'html[data-waoxpop] body #ptOx #oxTbl .ox-ind:not(.wa-oxsel){display:none!important}',
+    'html[data-waoxpop] body #ptOx #oxTbl .ox-ind.wa-oxsel{position:fixed!important;z-index:2147483002!important;left:50%!important;top:calc(6vh + 52px)!important;transform:translateX(-50%)!important;width:min(900px,calc(100% - 32px))!important;max-height:calc(88vh - 52px)!important;overflow:auto!important;margin:0!important;background:#fff!important;border-radius:0 0 18px 18px!important;box-shadow:0 18px 50px rgba(0,0,0,.28)!important;animation:waXp .18s ease}',
+    '#waOxBg{position:fixed;inset:0;z-index:2147483001;background:rgba(15,23,42,.5)}',
+    '#waOxBg .wa-oxt{position:fixed;left:50%;top:6vh;transform:translateX(-50%);width:min(900px,calc(100% - 32px));height:52px;display:flex;align-items:center;padding:0 120px 0 18px;background:linear-gradient(115deg,#27417f,#3f66cf);color:#fff;font:800 15px/1.3 "Noto Sans KR","Malgun Gothic",sans-serif;border-radius:18px 18px 0 0;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    'html body #waOxBg .wa-oxx{position:fixed;z-index:1;top:calc(6vh + 10px);right:max(26px,calc(50% - 450px + 12px));appearance:none;border:1px solid rgba(255,255,255,.5)!important;background:rgba(255,255,255,.16)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;font:800 13px/1 "Noto Sans KR","Malgun Gothic",sans-serif;border-radius:999px;padding:8px 13px;cursor:pointer;box-shadow:none!important;margin:0!important}',
+    '@keyframes waXp{from{opacity:0}to{opacity:1}}',
+    '@media print{#waOxBg{display:none!important}html[data-waoxpop] body #ptOx #oxTbl .ox-ind{display:block!important;position:static!important;transform:none!important;max-height:none!important;box-shadow:none!important}}',
     '@media print{html body #ptOx #oxTbl.wa-oxfold{display:block!important}#waOxFold{display:none!important}}'
   ].join('\n');
 
