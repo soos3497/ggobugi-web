@@ -49,7 +49,28 @@
     'html body #ptIx .wa-hx-fig .wa-hx-th svg{width:100%!important;height:auto}',
     'html body #ptIx .wa-hx-fig select{flex:1}',
     'html body #ptIx .wa-hx-note{font-size:12px;color:#6b7a90!important;-webkit-text-fill-color:#6b7a90!important;margin:2px 0 0}',
-    '@media (max-width:720px){html body #ptIx .wa-hx-b{grid-template-columns:1fr}}'
+    '@media (max-width:720px){html body #ptIx .wa-hx-b{grid-template-columns:1fr}}',
+    'html body #ptIx .wa-hx-fig .wa-hx-th.go{cursor:zoom-in;position:relative;transition:box-shadow .15s,border-color .15s}',
+    'html body #ptIx .wa-hx-fig .wa-hx-th.go:hover{border-color:#5380f0;box-shadow:0 0 0 3px rgba(83,128,240,.2)}',
+    'html body #ptIx .wa-hx-fig .wa-hx-th.go:after{content:"🔍 운동 방법";position:absolute;right:4px;bottom:4px;font:800 10px/1 "Noto Sans KR","Malgun Gothic",sans-serif;color:#fff;background:rgba(39,65,127,.85);border-radius:6px;padding:3px 5px}',
+    /* 운동 방법 팝업 (8 설문도구의 운동 카드와 같은 모양) */
+    '#waExPop{position:fixed;inset:0;z-index:2147483001;background:rgba(15,23,42,.5);display:flex;align-items:flex-start;justify-content:center;padding:5vh 16px;overflow:auto;font-family:"Noto Sans KR","Malgun Gothic",sans-serif;color:#363b4f}',
+    '#waExPop .xp{width:min(440px,100%);background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.25);animation:waXp .18s ease}@keyframes waXp{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}',
+    '#waExPop .xp-h{display:flex;align-items:center;gap:8px;padding:12px 14px 10px 18px;border-bottom:1px solid #dde4ee}#waExPop .xp-h b{font-size:15.5px;font-weight:800;color:#27417f;flex:1}#waExPop .xp-h small{font-size:12px;color:#6b7a90;font-weight:600}',
+    'html body #waExPop .xp-x{appearance:none;border:0!important;background:#eef1f6!important;color:#27417f!important;-webkit-text-fill-color:#27417f!important;width:32px;height:32px;border-radius:50%;font:900 15px/1 sans-serif;cursor:pointer;box-shadow:none!important;margin:0!important;padding:0!important}',
+    '#waExPop .xp-f{background:#fbfaf7;border-bottom:1px solid #dde4ee;padding:10px 12px 8px}',
+    '#waExPop .q-fig{max-width:380px;margin:0 auto}#waExPop .q-fig svg{display:block;width:100%;height:auto;max-height:230px;border-radius:10px;background:linear-gradient(#fbfcfe,#f1f4f9)}',
+    '#waExPop .q-figseg{display:inline-flex;background:#eef1f6;border-radius:999px;padding:3px;gap:2px;margin-bottom:6px}',
+    'html body #waExPop .q-figseg button{appearance:none;border:0!important;background:transparent!important;color:#5b6478!important;-webkit-text-fill-color:#5b6478!important;font:700 12.5px/1 "Noto Sans KR","Malgun Gothic",sans-serif;padding:6px 14px;border-radius:999px;cursor:pointer;box-shadow:none!important;margin:0!important;min-height:0!important}',
+    'html body #waExPop .q-figseg button.on{background:#fff!important;color:#27417f!important;-webkit-text-fill-color:#27417f!important;box-shadow:0 1px 4px rgba(29,58,110,.18)!important}',
+    'html body #waExPop .q-figseg button[data-figv="muscle"].on{color:#b4231c!important;-webkit-text-fill-color:#b4231c!important}',
+    '#waExPop .q-figph{display:flex;gap:3px;margin-top:6px}#waExPop .q-figph span{flex:1;text-align:center;font-size:11px;font-weight:700;color:#6b7a90;padding:4px 2px;border-radius:7px;background:#f1f3f7;line-height:1.2}#waExPop .q-figph span.on{background:#27417f;color:#fff}',
+    'html body #waExPop .q-figph span{color:#6b7a90!important;-webkit-text-fill-color:#6b7a90!important}html body #waExPop .q-figph span.on{background:#27417f!important;color:#fff!important;-webkit-text-fill-color:#fff!important}',
+    '#waExPop .q-figchips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}#waExPop .q-figchip{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:#ffe9e6;color:#b4231c;border:1px solid #f6c3bc}',
+    '#waExPop .q-figchip.stretch{background:#fff1e3;color:#b45309;border-color:#f6d2ad}#waExPop .q-figchip.relax{background:#e8f0ff;color:#2456b3;border-color:#c5d6f6}#waExPop .q-figchip.dim{background:#f1f3f7;color:#5b6478;border-color:#dde2ea;font-weight:600}',
+    '#waExPop .xp-b{padding:14px 18px 18px}#waExPop .xp-b h5{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:800;margin:0 0 3px;color:#2b3245}',
+    '#waExPop .xp-b small{display:block;font-size:12.5px;color:#6b7a90}#waExPop .xp-b p{font-size:14px;line-height:1.7;margin:8px 0}#waExPop .xp-b em{display:inline-block;font-style:normal;font-size:13.5px;font-weight:800;color:#27417f;background:#eaf0fe;border-radius:8px;padding:6px 10px}',
+    '#waExPop .xp-note{margin-top:10px;font-size:12px;color:#6b7a90}'
   ].join('\n');
   document.head.appendChild(css);
 
@@ -343,7 +364,7 @@
         '<div class="wa-hx-side"><label>🔢 몇 번' + inp('edu.rows.' + i + '.reps', '예: 10회 × 2세트') + '</label><label>📅 얼마나 자주' + inp('edu.rows.' + i + '.freq', '예: 하루 2번') + '</label></div>' +
         '<label>🪑 자세·준비물' + inp('edu.rows.' + i + '.pos', '예: 바닥에 누워서 · 수건 1장') + '</label><label>⚠ 주의할 점' + inp('edu.rows.' + i + '.tip', '예: 목 앞 근육이 불룩 나오지 않게') + '</label>' +
         '<label>🎬 운동 동영상 주소 <small style="font-weight:500">(비우면 운동 이름으로 유튜브 검색 예시 QR)</small>' + inp('edu.rows.' + i + '.video', 'https://…') + '</label>' +
-        '<label>🖼 운동 그림 (설문도구 운동 그림)<div class="wa-hx-fig"><div class="wa-hx-th">' + (fid && window.GGQ_FIG ? window.GGQ_FIG.still(fid, 'person') : '<div style="padding:22px 6px;text-align:center;font-size:11px;color:#8a94a6;line-height:1.3">그림 없음</div>') + '</div><select data-b="edu.rows.' + i + '.fig">' + opts + '</select></div></label></div></div>';
+        '<label>🖼 운동 그림 (설문도구 운동 그림)<div class="wa-hx-fig"><div class="wa-hx-th' + (fid ? ' go" data-expop="' + fid + '" role="button" tabindex="0" title="눌러서 8 설문도구의 운동 방법 크게 보기' : '') + '">' + (fid && window.GGQ_FIG ? window.GGQ_FIG.still(fid, 'person') : '<div style="padding:22px 6px;text-align:center;font-size:11px;color:#8a94a6;line-height:1.3">그림 없음</div>') + '</div><select data-b="edu.rows.' + i + '.fig">' + opts + '</select></div></label></div></div>';
     }).join('');
   }
   function getP(S, p) { var o = S; p.split('.').forEach(function (k) { o = o == null ? o : o[k]; }); return o == null ? '' : o; }
@@ -487,6 +508,30 @@
     else if (t.closest('[data-pf]')) { HLF.list = !HLF.list; ensureT4(true); }
     else if (t.closest('[data-pvf]')) { HLF.preview = !HLF.preview; ensureT4(true); }
   }
+  /* ④ 운동 그림을 누르면 8 설문도구의 운동 방법 카드(움직이는 그림 + 뼈/근육/사람 + 방법·양)를 팝업으로 */
+  function openExPop(id) {
+    var F = window.GGQ_FIG, G = window.GGQ, e = G && G.EX && G.EX[id]; if (!F || !F.has(id) || !e) return;
+    closeExPop();
+    var d = document.createElement('div'); d.id = 'waExPop'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', e[0] + ' 운동 방법');
+    d.innerHTML = '<div class="xp"><div class="xp-h"><b>🏃 운동 방법</b><small>8 설문도구 운동 안내문</small><button type="button" class="xp-x" data-xpclose aria-label="닫기">✕</button></div>' +
+      '<div class="xp-f">' + F.card(id) + '</div>' +
+      '<div class="xp-b"><h5>' + esc(e[0]) + '</h5><small>목적: ' + esc(e[1]) + '</small><p>' + esc(e[2]) + '</p><em>' + esc(e[3]) + '</em>' +
+      '<div class="xp-note">그림 위 [뼈 / 근육 / 사람] 버튼으로 바꿔 볼 수 있어요 · 실제 용량은 위 카드의 몇 번·얼마나 자주를 따라요</div></div></div>';
+    document.body.appendChild(d); document.documentElement.style.overflow = 'hidden';
+    var x = d.querySelector('[data-xpclose]'); if (x) x.focus();
+  }
+  function closeExPop() { var d = $('#waExPop'); if (d) { d.remove(); document.documentElement.style.overflow = ''; } }
+  document.addEventListener('click', function (e) {
+    var t = e.target; if (!t.closest) return;
+    var th = t.closest('#ptIx [data-expop]');
+    if (th) { e.preventDefault(); openExPop(th.getAttribute('data-expop')); return; }
+    if (t.closest('#waExPop [data-xpclose]') || t.id === 'waExPop') closeExPop();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && $('#waExPop')) { closeExPop(); return; }
+    var th = e.target && e.target.closest && e.target.closest('#ptIx [data-expop]');
+    if (th && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openExPop(th.getAttribute('data-expop')); }
+  });
   /* 입력하는 동안 미리보기를 바로 고침 (기록지가 먼저 저장한 뒤) */
   var inT = null;
   document.addEventListener('input', function (e) { if (!e.target.closest || !e.target.closest('#ptIx .ix-pane[data-pane="4"]')) return; clearTimeout(inT); inT = setTimeout(function () { try { ensureT4(); } catch (x) { } }, 160); }, true);
