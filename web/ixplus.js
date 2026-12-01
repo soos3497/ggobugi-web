@@ -25,7 +25,12 @@
     '#ptIx .wa-hide{display:none!important}',
     '@keyframes waFlash{0%,100%{box-shadow:0 0 0 0 rgba(83,128,240,0)}20%,60%{box-shadow:0 0 0 4px rgba(83,128,240,.55)}40%,80%{box-shadow:0 0 0 2px rgba(83,128,240,.2)}}',
     '.wa-flash{animation:waFlash 2s ease;border-radius:12px}',
-    '#waEvbHost,#waHlHost{display:block;margin:14px 0}',
+    '#waHlHost{display:block;margin:14px 0}',
+    'html body #ptIx #waSrcWrap{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:16px;align-items:stretch;margin-top:16px}',
+    'html body #ptIx #waSrcWrap>.wa-srcl{min-width:0}html body #ptIx #waSrcWrap>.wa-srcl>.ix-k2{margin-top:0!important}',
+    'html body #ptIx #waEvbHost{display:block;margin:0}',
+    '@media (max-width:900px){html body #ptIx #waSrcWrap{grid-template-columns:1fr}}',
+    '@media print{#waSrcWrap{display:block!important}}',
     '@media print{#waEvbHost,#waHxEd .wa-hx-del,#waHlHost{display:none!important}}',
     'html body #ptIx #waHxEd{display:grid;gap:12px;margin-top:4px}',
     'html body #ptIx .wa-hx{border:1px solid #dfe5ee;border-radius:14px;background:#fff;overflow:hidden}',
@@ -117,11 +122,27 @@
     '.mc small{display:block;color:#6b7a90;font-size:11.5px;margin:3px 0 6px}.mc .pp{display:flex;flex-wrap:wrap;gap:5px}',
     '.pc{all:unset;cursor:pointer;font-size:11.5px;font-weight:700;border-radius:999px;padding:4px 9px;border:1px solid #dfe5ee;color:#6b7a90;background:#fff}.pc.on{background:var(--c);border-color:var(--c);color:#fff}',
     '@media (max-width:720px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.tw{display:none}.cards{display:block}.h small{display:none}}',
-    '.fold .in{display:none}'
+    '.open{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;width:100%;padding:16px 20px;border-radius:16px;background:linear-gradient(115deg,#27417f,#3f66cf);color:#fff;box-shadow:0 6px 18px rgba(39,65,127,.25)}',
+    '.open:hover{filter:brightness(1.07)}.open .ic{font-size:30px;line-height:1}.open b{display:block;font-size:19px;font-weight:900}.open small{display:block;font-size:13px;opacity:.9;margin-top:3px}.open .sp{flex:1}',
+    '.open .nums{display:flex;gap:8px;flex-wrap:wrap}.open .nums span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:800;white-space:nowrap}.open .go{font-size:15px;font-weight:900;background:#fff;color:#27417f;border-radius:10px;padding:9px 14px;white-space:nowrap}',
+    '.ov{position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.5);display:none;align-items:flex-start;justify-content:center;padding:4vh 16px;overflow:auto}.ov.on{display:flex}',
+    '.md{width:min(1120px,100%);animation:pop .18s ease}@keyframes pop{from{transform:translateY(10px) scale(.98);opacity:0}to{transform:none;opacity:1}}',
+    '.x{all:unset;cursor:pointer;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.45);font-size:17px;font-weight:900}.x:hover{background:rgba(255,255,255,.3)}',
+    '@media (max-width:720px){.ov{padding:2vh 8px}}',
+    ':host(#waEvbHost){height:100%}#btn{height:100%}',
+    '.sqb{all:unset;box-sizing:border-box;cursor:pointer;width:100%;height:100%;min-height:150px;display:flex;flex-direction:column;gap:9px;padding:13px 14px;border-radius:20px;background:radial-gradient(120% 90% at 100% 0%,#4b74e0 0%,#27417f 55%,#1c2f5e 100%);color:#fff;box-shadow:0 8px 22px rgba(39,65,127,.28),inset 0 1px 0 rgba(255,255,255,.18);transition:transform .15s,box-shadow .15s}',
+    '.sqb:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(39,65,127,.36),inset 0 1px 0 rgba(255,255,255,.18)}.sqb:focus-visible{outline:3px solid #f4de57;outline-offset:2px}',
+    '.sq-h{display:flex;align-items:center;gap:7px}.sq-ic{font-size:20px;line-height:1}.sq-h b{font-size:16px;font-weight:900;flex:1}.sq-go{font-size:12px;font-weight:900;background:#fff;color:#27417f;border-radius:8px;padding:4px 8px}',
+    '.sq-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.sq-k>span{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:11px;padding:6px 7px}',
+    '.sq-k em{display:block;font-style:normal;font-size:22px;font-weight:900;line-height:1.1;letter-spacing:-.5px}.sq-k em s{text-decoration:none;font-size:13px;opacity:.75;font-weight:800}.sq-k small{display:block;font-size:10.5px;opacity:.85;font-weight:700;white-space:nowrap}.sq-k .warn em{color:#ffd166}',
+    '.sq-bar{display:flex;height:9px;border-radius:9px;overflow:hidden;background:rgba(255,255,255,.15)}.sq-bar i{display:block}',
+    '.sq-dots{display:flex;flex-wrap:wrap;gap:4px}.sq-dots i{width:11px;height:11px;border-radius:3px;display:block}',
+    '.sq-empty{font-size:12px;opacity:.85}'
   ].join('\n');
   function boardHtml(S) {
     var D = boardData(S), ev = D.ev, R = D.rows, M = R.length, N = ev.length, fold = lsGet(FOLD_KEY) === '1';
-    var head = '<div class="h" data-fold><b>📊 근거 현황판</b><small>근거 목록 × ③ 중재 프로그램 연결 현황</small><span class="sp"></span><span class="t">업데이트 ' + hm() + '</span><button type="button" data-fold>' + (fold ? '펼치기 ▾' : '접기 ▴') + '</button></div>';
+    fold = false;
+    var head = '<div class="h" style="cursor:default"><b>📊 근거 현황판</b><small>근거 목록 × ③ 중재 프로그램 연결 현황</small><span class="sp"></span><span class="t">업데이트 ' + hm() + '</span><button type="button" class="x" data-close aria-label="닫기">✕</button></div>';
     if (!N && !M) return '<div class="b' + (fold ? ' fold' : '') + '">' + head + '<div class="in"><div class="empty">📂 <b>근거 목록 논문과 ③ 중재 카드가 아직 없어요.</b><br>위에서 논문을 찾아 <b>[근거 목록에 추가]</b>하고 ③에서 중재 프로그램을 설계하세요. 저장해 둔 기록이 있으면 기록지 위쪽의 <b>💾 JSON 복원</b>을 먼저 하세요.</div></div></div>';
     var pct = function (a, b) { return b ? Math.round(a / b * 100) : 0; };
     var ok = R.filter(function (r) { return r.n >= 2; }).length, mid = R.filter(function (r) { return r.n === 1; }).length, no = M - ok - mid;
@@ -149,26 +170,68 @@
     } else o += '<div class="sec"><div class="empty">③ 중재 카드가 아직 없어요. ③ 환자 맞춤 중재 프로그램에서 카드를 만들면 여기에 연결 현황이 나와요.</div></div>';
     return o + '</div></div>';
   }
-  var evbSig = '';
+  /* 검색 버튼 오른쪽의 둥근 정사각형 버튼 — 버튼 자체가 작은 현황판 */
+  function openBtnHtml(S) {
+    var D = boardData(S), R = D.rows, M = R.length, N = D.ev.length;
+    var ok = R.filter(function (r) { return r.n >= 2; }).length, mid = R.filter(function (r) { return r.n === 1; }).length, no = M - ok - mid;
+    var seg = function (n, c) { return n ? '<i style="flex:' + n + ';background:' + c + '"></i>' : ''; };
+    var dots = R.slice(0, 24).map(function (r) { return '<i style="background:' + (r.n >= 2 ? '#5fd39a' : r.n === 1 ? '#8fb0ff' : '#f2c14e') + '"></i>'; }).join('');
+    return '<button type="button" class="sqb" data-open aria-label="근거 현황판 열기"><span class="sq-h"><span class="sq-ic">📊</span><b>근거 현황판</b><span class="sq-go">열기 ↗</span></span>' +
+      '<span class="sq-k"><span><em>' + N + '</em><small>근거 논문</small></span><span><em>' + D.covered + '<s>/' + M + '</s></em><small>근거 확보 중재</small></span><span class="warn"><em>' + (M - D.covered) + '</em><small>근거 없음</small></span></span>' +
+      (M ? '<span class="sq-bar">' + seg(ok, '#5fd39a') + seg(mid, '#8fb0ff') + seg(no, '#f2c14e') + '</span><span class="sq-dots">' + dots + '</span>' : '<span class="sq-empty">③ 중재 카드가 생기면 연결 현황이 보여요</span>') + '</button>';
+  }
+  var evbSig = '', evbOpen = false;
+  function setOpen(v) {
+    evbOpen = v; var h = $('#waEvbModal'); if (!h) return;
+    h.shadowRoot.getElementById('ov').classList.toggle('on', v);
+    document.documentElement.style.overflow = v ? 'hidden' : '';
+  }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && evbOpen) setOpen(false); });
+  /* 논문 검색 줄 바로 아래에 검색 결과가 오도록: 국내 논문(KCI)·근거 직접 추가 칸은 검색 결과 아래(근거 목록 위)로 옮김 */
+  function moveBlocks() {
+    var res = $('#ixResults'), evb = $('#ixEvBox'); if (!res || !evb) return;
+    var want = [$('#ixKci'), $('#waEvAdd')].filter(function (el) { return el && el.parentNode === evb.parentNode; }), n = evb, ok = true;
+    for (var i = want.length - 1; i >= 0; i--) { n = n && n.previousElementSibling; if (n !== want[i]) ok = false; }
+    if (!ok) want.forEach(function (el) { evb.parentNode.insertBefore(el, evb); });
+  }
   function ensureBoard(force) {
-    var S = St(), anchor = $('#ixResHead'); if (!S || !anchor) return;
+    var S = St(), bar = $('#ixSrcBar'); if (!S || !bar) return;
+    moveBlocks();
+    /* 논문 검색 제목·검색 버튼·사이트 링크를 왼쪽, 현황판 버튼을 오른쪽에 둔 두 칸 */
+    var wrap = $('#waSrcWrap');
+    if (!wrap) {
+      var title = bar.previousElementSibling, links = $('#ixSrcLinks');
+      wrap = document.createElement('div'); wrap.id = 'waSrcWrap'; wrap.setAttribute('data-ix-own', '');
+      var left = document.createElement('div'); left.className = 'wa-srcl'; wrap.appendChild(left);
+      bar.parentNode.insertBefore(wrap, title && title.classList.contains('ix-k2') ? title : bar);
+      [title && title.classList.contains('ix-k2') ? title : null, bar, links].forEach(function (el) { if (el) left.appendChild(el); });
+    }
     var host = $('#waEvbHost');
-    if (!host || host.nextElementSibling !== anchor) {
+    if (!host || host.parentNode !== wrap) {
       if (host) host.remove();
       host = document.createElement('div'); host.id = 'waEvbHost'; host.setAttribute('data-ix-own', '');
-      anchor.parentNode.insertBefore(host, anchor);
-      var sr = host.attachShadow({ mode: 'open' }); sr.innerHTML = '<style>' + EVB_CSS + '</style><div id="r"></div>';
+      wrap.appendChild(host);
+      var sr = host.attachShadow({ mode: 'open' }); sr.innerHTML = '<style>' + EVB_CSS + '</style><div id="btn"></div>';
       sr.addEventListener('click', boardClick); evbSig = '';
+    }
+    /* 팝업 판은 기록지 바깥(body 맨 끝)에 둠 — 기록지 안에 두면 위쪽 요소에 가려짐 */
+    var mh = $('#waEvbModal');
+    if (!mh) {
+      mh = document.createElement('div'); mh.id = 'waEvbModal'; document.body.appendChild(mh);
+      var ms = mh.attachShadow({ mode: 'open' }); ms.innerHTML = '<style>' + EVB_CSS + '</style><div class="ov" id="ov"><div class="md" id="r"></div></div>';
+      ms.addEventListener('click', boardClick); evbSig = '';
+      if (evbOpen) ms.getElementById('ov').classList.add('on');
     }
     var sig = JSON.stringify([(S.ev || []).map(function (e) { return [e.id, e.design, e.pmcid, e.authors, e.year]; }), (S.cards || []).map(function (c) { return [c.name, c.cls, c.evid, c.probs]; }), lsGet(FOLD_KEY), probList().length]);
     if (sig === evbSig && !force) return;
-    evbSig = sig; host.shadowRoot.getElementById('r').innerHTML = boardHtml(S);
+    evbSig = sig; mh.shadowRoot.getElementById('r').innerHTML = boardHtml(S); host.shadowRoot.getElementById('btn').innerHTML = openBtnHtml(S);
   }
   function boardClick(e) {
     var t = e.target, S = St(); if (!S) return;
-    var fb = t.closest('[data-fold]');
-    if (fb) { lsSet(FOLD_KEY, lsGet(FOLD_KEY) === '1' ? '0' : '1'); ensureBoard(true); return; }
+    if (t.closest('[data-open]')) { ensureBoard(true); setOpen(true); return; }
+    if (t.closest('[data-close]') || t.id === 'ov') { setOpen(false); return; }
     var go = t.closest('[data-go]');
+    if (go || t.closest('[data-st]') || t.closest('[data-pv]')) setOpen(false);
     if (go) {
       var i = +go.getAttribute('data-go'); try { window.ptIxShowTab(3); } catch (x) { }
       setTimeout(function () { var d = $('#ptIx .ix-pane[data-pane="3"] details.ix-card[data-ci="' + i + '"]'); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'center' }); flash(d); } }, 120);
