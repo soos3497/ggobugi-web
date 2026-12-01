@@ -421,14 +421,17 @@
     '.foot{font-size:12px;color:#5b6478;padding:0 16px 14px}.foot mark{background:#ffe680}'
   ].join('\n');
   var hlSig = '', hxSig = '';
+  var HLF = { preview: true, list: true }, EDF = {};
   function hlHtml(S) {
-    var e = S.edu || {}, f = foundTerms(e), fold = lsGet('ggobugi_web_hl_pfold') === '1';
+    var e = S.edu || {}, f = foundTerms(e), fold = HLF.list;
     var pl = '<div class="pl"><div class="pl-h"><b>🔤 쉬운 말 점검</b><small>' + (f.length ? '전문용어 ' + f.length + '종류' : '') + '</small>' + (f.length ? '<button type="button" class="btn g" data-pf style="padding:4px 9px;font-size:12px">' + (fold ? '목록 펼치기 ▾' : '목록 접기 ▴') + '</button>' : '') + '<span class="sp"></span>' +
       (e._plainUndo ? '<button type="button" class="btn g" data-undo>↩ 바꾸기 전으로 되돌리기</button>' : '') + (f.length ? '<button type="button" class="btn" data-plain>모두 쉬운 말로 바꾸기</button>' : '') + '</div>' +
       (f.length ? (fold ? '' : '<div class="pl-l">' + f.map(function (t) { return '<span>' + esc(t) + ' → <b>' + esc(TERM_MAP[t]) + '</b></span>'; }).join('') + '</div>') + '<div class="pl-n">아래 미리보기의 <mark>노란 표시</mark>가 이 말들이에요. 바꾼 뒤 문장이 어색하면 ① 교육 내용·② 가정운동 칸에서 직접 다듬어 주세요.</div>' : '<div class="ok">✔ 남은 전문용어가 없어요. 환자가 읽기 쉬운 말이에요.</div>') + '</div>';
-    return '<div class="w"><div class="h"><b>환자용 안내문 미리보기</b><small>가정통신문 형식 · 인쇄하면 이 모양 그대로 나와요 · 위에서 고치면 바로 바뀌어요</small><span class="sp"></span>' +
-      '<label><input type="checkbox" data-big' + (e.bigFont ? ' checked' : '') + '>👓 어르신용 큰 글씨</label><button type="button" class="btn" data-print>🖨 안내문 인쇄 (환자용)</button></div>' + pl +
-      '<div class="st"><div class="zw">' + hlLetter(S, true) + '</div></div><div class="foot"><mark>노란 표시</mark> = 아직 남아 있는 전문용어 (화면에서만 보이고 인쇄되지 않아요)</div></div>';
+    /* 2026-12-01 사용자 요청: 처음엔 접어 둠 (페이지를 열 때마다 접힌 상태로 시작) */
+    var pv = HLF.preview;
+    return '<div class="w"><div class="h"><button type="button" class="btn g" data-pvf style="padding:6px 11px">' + (pv ? '미리보기 펼치기 ▾' : '미리보기 접기 ▴') + '</button><b>환자용 안내문 미리보기</b><small>가정통신문 형식 · 인쇄하면 이 모양 그대로 나와요' + (pv ? ' · 운동 ' + (e.rows || []).length + '개' + (f.length ? ' · 전문용어 ' + f.length + '종류 남음' : ' · 쉬운 말 점검 통과') : ' · 위에서 고치면 바로 바뀌어요') + '</small><span class="sp"></span>' +
+      '<label><input type="checkbox" data-big' + (e.bigFont ? ' checked' : '') + '>👓 어르신용 큰 글씨</label><button type="button" class="btn" data-print>🖨 안내문 인쇄 (환자용)</button></div>' +
+      (pv ? '' : pl + '<div class="st"><div class="zw">' + hlLetter(S, true) + '</div></div><div class="foot"><mark>노란 표시</mark> = 아직 남아 있는 전문용어 (화면에서만 보이고 인쇄되지 않아요)</div>') + '</div>';
   }
   function fitPaper(host) {
     var sr = host.shadowRoot, zw = sr && sr.querySelector('.zw'), st = sr && sr.querySelector('.st'); if (!zw || !st) return;
@@ -458,6 +461,9 @@
       }
     }
     var foot = $('.ix-t4foot', P); if (foot) foot.classList.add('wa-hide');
+    /* ① 교육 내용의 '근거 N편 ▾' 논문 상자도 처음엔 접어 둠 (페이지를 열 때 주제마다 한 번만) */
+    var edBtns = P.querySelectorAll('[data-edtg]');
+    for (var bi = 0; bi < edBtns.length; bi++) { var eb = edBtns[bi], ek = eb.getAttribute('data-edtg'); if (EDF[ek]) continue; EDF[ek] = 1; if (/▾/.test(eb.textContent)) { eb.click(); break; } }
     /* 미리보기 */
     var host = $('#waHlHost', P), last = cards[cards.length - 1];
     if (!host) {
@@ -468,7 +474,7 @@
       if (window.ResizeObserver) new ResizeObserver(function () { fitPaper(host); }).observe(host);
     }
     var nm = document.querySelector('main [name="name"]');
-    var sig = JSON.stringify(S.edu) + (nm ? nm.value : '') + lsGet('ggobugi_web_hl_pfold') + (window.GGQ_FIG ? 1 : 0) + (window.ggQRsvg ? 1 : 0);
+    var sig = JSON.stringify(S.edu) + (nm ? nm.value : '') + JSON.stringify(HLF) + (window.GGQ_FIG ? 1 : 0) + (window.ggQRsvg ? 1 : 0);
     if (sig !== hlSig || force) { hlSig = sig; host.shadowRoot.getElementById('r').innerHTML = hlHtml(S); fitPaper(host); }
   }
   function hlClick(e) {
@@ -478,7 +484,8 @@
     if (t.closest('[data-print]')) printLetter();
     else if (t.closest('[data-plain]')) plainAll();
     else if (t.closest('[data-undo]')) plainUndo();
-    else if (t.closest('[data-pf]')) { lsSet('ggobugi_web_hl_pfold', lsGet('ggobugi_web_hl_pfold') === '1' ? '0' : '1'); ensureT4(true); }
+    else if (t.closest('[data-pf]')) { HLF.list = !HLF.list; ensureT4(true); }
+    else if (t.closest('[data-pvf]')) { HLF.preview = !HLF.preview; ensureT4(true); }
   }
   /* 입력하는 동안 미리보기를 바로 고침 (기록지가 먼저 저장한 뒤) */
   var inT = null;
