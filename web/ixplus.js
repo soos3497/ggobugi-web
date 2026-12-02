@@ -611,6 +611,7 @@
     '.f{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:12px;color:#46566f}.f b{font-weight:800;color:#1d2a44}',
     '.tag{font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px;border:1px solid}.tag.ok{color:#1f6b43;background:#e6f5ec;border-color:#a9dbbd}.tag.no{color:#8a5a00;background:#fff6dd;border-color:#f1d37a}.tag.na{color:#6b7a90;background:#f1f3f7;border-color:#dde2ea}',
     '.empty{font-size:12px;color:#8a94a6;padding:26px 0;text-align:center}',
+    '.tg{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#46566f;margin:0 0 4px}.tg i{display:inline-block;width:18px;border-top:2px dashed #2b3245}',
     '@media (max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:620px){.grid{grid-template-columns:1fr}}'
   ].join('\n');
   function oxNum(v) { if (v == null) return null; var s = String(v).replace(/,/g, '').trim(); if (s === '') return null; var n = parseFloat(s); return isNaN(n) ? null : n; }
@@ -630,24 +631,28 @@
   }
   function fmtN(n) { return n == null ? '' : (Math.round(n * 10) / 10).toString(); }
   function oxSvg(o) {
-    var W = 280, H = 118, x0 = 40, x1 = 262, y0 = 14, y1 = 88, X = [x0, (x0 + x1) / 2, x1], vals = o.v.concat([o.ts, o.tl]).filter(function (n) { return n != null; });
+    /* 2026-12-02 사용자 요청: 선 그래프 → 막대 그래프. 막대는 0에서 시작(높이 비교가 정직하게), 시점이 지날수록 같은 파랑이 진해짐.
+       점선 = 그 시점의 목표(4주 단기 · 8주 장기), 목표 숫자는 그래프 아래 줄에 따로 적음(막대와 겹치지 않게) */
+    var W = 280, H = 124, y0 = 18, y1 = 96, X = [72, 140, 208], BW = 46, COL = ['#c3d0ee', '#8aa3e6', '#3f66cf'], lab = ['초기', '4주', '8주'];
     if (o.v[0] == null || (o.v[1] == null && o.v[2] == null)) return '<div class="empty">아직 4주·8주 값을 적지 않았어요</div>';
-    var lo = Math.min.apply(0, vals), hi = Math.max.apply(0, vals); if (lo === hi) { lo -= 1; hi += 1; } var pad = (hi - lo) * .12; lo -= pad; hi += pad;
-    var Y = function (n) { return y1 - (n - lo) / (hi - lo) * (y1 - y0); }, s = '';
-    s += '<line x1="' + x0 + '" y1="' + y1 + '" x2="' + x1 + '" y2="' + y1 + '" stroke="#dfe5ee"/><line x1="' + x0 + '" y1="' + y0 + '" x2="' + x1 + '" y2="' + y0 + '" stroke="#f0f3f8"/>';
-    s += '<text x="' + (x0 - 6) + '" y="' + (y0 + 4) + '" font-size="10" fill="#8a94a6" text-anchor="end">' + fmtN(hi - pad) + '</text><text x="' + (x0 - 6) + '" y="' + (y1 + 3) + '" font-size="10" fill="#8a94a6" text-anchor="end">' + fmtN(lo + pad) + '</text>';
-    ['초기', '4주', '8주'].forEach(function (l, i) { s += '<text x="' + X[i] + '" y="' + (H - 6) + '" font-size="11" fill="#6b7a90" text-anchor="middle">' + l + '</text>'; });
-    /* 목표 = 그 시점의 짧은 점선 + '목표' 글자 */
-    [[o.ts, 1, '단기목표'], [o.tl, 2, '장기목표']].forEach(function (t) { if (t[0] == null) return; var x = X[t[1]], y = Y(t[0]); s += '<line x1="' + (x - 22) + '" y1="' + y + '" x2="' + (x + 22) + '" y2="' + y + '" stroke="#8a94a6" stroke-width="1.5" stroke-dasharray="4 3"><title>' + t[2] + ' ' + fmtN(t[0]) + '</title></line><text x="' + (x - 25) + '" y="' + (y + (t[1] === 2 ? 12 : -4)) + '" font-size="9.5" fill="#8a94a6" text-anchor="end">' + (t[1] === 2 ? '8주 ' : '4주 ') + '목표 ' + fmtN(t[0]) + '</text>'; });
-    var pts = o.v.map(function (n, i) { return n == null ? null : [X[i], Y(n), n, i]; }).filter(Boolean);
-    s += '<polyline points="' + pts.map(function (p) { return p[0] + ',' + p[1]; }).join(' ') + '" fill="none" stroke="#3f66cf" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
-    var lab = ['초기', '4주', '8주'];
-    pts.forEach(function (p, j) {
-      s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="4.5" fill="#3f66cf" stroke="#fff" stroke-width="2"/>';
-      if (j === 0 || j === pts.length - 1) s += '<text x="' + p[0] + '" y="' + (p[1] - 9) + '" font-size="11" font-weight="800" fill="#1d2a44" text-anchor="' + (j === 0 ? 'start' : 'end') + '">' + fmtN(p[2]) + '</text>';
-      s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="13" fill="transparent"><title>' + lab[p[3]] + ': ' + fmtN(p[2]) + (o.unit && o.unit.charAt(0) === '/' ? o.unit : o.unit ? ' ' + o.unit : '') + '</title></circle>';
+    var vals = o.v.concat([o.ts, o.tl]).filter(function (n) { return n != null; }), hi = Math.max.apply(0, vals.concat([0])) * 1.12 || 1;
+    var Y = function (n) { return y1 - Math.max(0, n) / hi * (y1 - y0); }, s = '', u = o.unit && o.unit.charAt(0) === '/' ? o.unit : o.unit ? ' ' + o.unit : '';
+    s += '<text x="' + (X[0] - BW / 2 - 6) + '" y="' + (y1 + 3) + '" font-size="10" fill="#8a94a6" text-anchor="end">0</text>';
+    o.v.forEach(function (n, i) {
+      var x = X[i] - BW / 2;
+      if (n == null) { s += '<text x="' + X[i] + '" y="' + (y1 - 6) + '" font-size="11" fill="#a3adbd" text-anchor="middle">—</text>'; }
+      else {
+        var y = Y(n), h = Math.max(1.5, y1 - y), r = Math.min(4, h);
+        s += '<path d="M' + x + ' ' + y1 + ' V' + (y + r) + ' Q' + x + ' ' + y + ' ' + (x + r) + ' ' + y + ' H' + (x + BW - r) + ' Q' + (x + BW) + ' ' + y + ' ' + (x + BW) + ' ' + (y + r) + ' V' + y1 + ' Z" fill="' + COL[i] + '"><title>' + lab[i] + ': ' + fmtN(n) + u + '</title></path>';
+        var tg = i === 1 ? o.ts : i === 2 ? o.tl : null, ly = tg != null && Math.abs(Y(tg) - y) < 14 ? Math.min(y, Y(tg)) : y;
+        s += '<text x="' + X[i] + '" y="' + (ly - 5) + '" font-size="11.5" font-weight="800" fill="#1d2a44" text-anchor="middle">' + fmtN(n) + '</text>';
+      }
+      s += '<text x="' + X[i] + '" y="' + (H - 8) + '" font-size="11" fill="#6b7a90" text-anchor="middle">' + lab[i] + '</text>';
     });
-    return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(o.name + ': 초기 ' + fmtN(o.v[0]) + ', 4주 ' + fmtN(o.v[1]) + ', 8주 ' + fmtN(o.v[2])) + '">' + s + '</svg>';
+    s += '<line x1="' + (X[0] - BW / 2 - 4) + '" y1="' + y1 + '" x2="' + (X[2] + BW / 2 + 4) + '" y2="' + y1 + '" stroke="#cdd5e1" stroke-width="1"/>';
+    [[o.ts, 1, '4주 목표'], [o.tl, 2, '8주 목표']].forEach(function (t) { if (t[0] == null) return; var x = X[t[1]], y = Y(t[0]); s += '<line x1="' + (x - BW / 2 - 5) + '" y1="' + y + '" x2="' + (x + BW / 2 + 5) + '" y2="' + y + '" stroke="#2b3245" stroke-width="1.6" stroke-dasharray="4 3"><title>' + t[2] + ' ' + fmtN(t[0]) + u + '</title></line>'; });
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(o.name + ': 초기 ' + fmtN(o.v[0]) + ', 4주 ' + fmtN(o.v[1]) + ', 8주 ' + fmtN(o.v[2]) + (o.ts != null ? ', 4주 목표 ' + fmtN(o.ts) : '') + (o.tl != null ? ', 8주 목표 ' + fmtN(o.tl) : '')) + '">' + s + '</svg>' +
+      ((o.ts != null || o.tl != null) ? '<span class="tg"><i></i>목표' + (o.ts != null ? ' · 4주 ' + fmtN(o.ts) : '') + (o.tl != null ? ' · 8주 ' + fmtN(o.tl) : '') + '</span>' : '');
   }
   function oxHtml(D) {
     var done = D.filter(function (o) { return o.v[2] != null; }).length, mc = D.filter(function (o) { return o.tags.some(function (t) { return t[1] === 'ok' && /MCID/.test(t[0]); }); }).length;
