@@ -378,7 +378,7 @@
   function refreshT4() { try { window.ptIxEduRefresh(); } catch (x) { } hxSig = ''; ensureT4(true); }
 
   /* 운동 이름 → 설문도구 운동 그림 */
-  var FIGMAP = [[/턱\s*당[긴기]\S*\s*채|머리\s*들/, 'cct_lift'], [/턱\s*당기|CCFT|깊은\s*목\s*굽힘|craniocervical|chin.?tuck/i, 'cct'], [/목\s*돌리|neck rot/i, 'nrot'], [/위등세모|상부\s*승모|upper trap/i, 'ut'],
+  var FIGMAP = [[/심부\s*목\s*굽힘|깊은\s*목굽힘근|머리목굽힘/, 'cct'], [/어깨뼈\s*안정화|어깨뼈\s*모으/, 'row'], [/감각운동|위치\s*감각|관절\s*위치/, 'nrot'], [/턱\s*당[긴기]\S*\s*채|머리\s*들/, 'cct_lift'], [/턱\s*당기|CCFT|깊은\s*목\s*굽힘|craniocervical|chin.?tuck/i, 'cct'], [/목\s*돌리|neck rot/i, 'nrot'], [/위등세모|상부\s*승모|upper trap/i, 'ut'],
     [/벽\s*미끄|wall slide/i, 'wslide'], [/수건\s*위\s*등|등\s*펴|흉추\s*신전|thoracic ext/i, 'text'], [/책\s*펴|open.?book|흉추\s*회전/i, 'openbook'], [/고양이|낙타|cat.?camel/i, 'cat'], [/골반\s*기울|pelvic tilt/i, 'tilt'],
     [/무릎.{0,4}가슴|knee.?to.?chest/i, 'ktc'], [/엎드려|press.?up|맥켄지|mckenzie/i, 'press'], [/버드\s*독|bird.?dog/i, 'bird'], [/브리지|bridge|엉덩이\s*들기/i, 'bridge'], [/옆\s*플랭크|side plank/i, 'splank'],
     [/배꼽\s*당기|복횡근|배가로근|drawing.?in/i, 'tva'], [/조개|clam/i, 'clam'], [/옆으로\s*누워\s*다리|엉덩관절\s*벌림|외전|hip abd/i, 'hipabd'], [/골반\s*바닥|케겔|pelvic floor/i, 'pfmt'], [/가로막|복식\s*호흡|호흡|diaphragm/i, 'breath'],
@@ -611,6 +611,7 @@
     '.f{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:12px;color:#46566f}.f b{font-weight:800;color:#1d2a44}',
     '.tag{font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px;border:1px solid}.tag.ok{color:#1f6b43;background:#e6f5ec;border-color:#a9dbbd}.tag.no{color:#8a5a00;background:#fff6dd;border-color:#f1d37a}.tag.na{color:#6b7a90;background:#f1f3f7;border-color:#dde2ea}',
     '.empty{font-size:12px;color:#8a94a6;padding:26px 0;text-align:center}',
+    '.vseg{display:inline-flex;background:#eef1f6;border-radius:999px;padding:3px;gap:2px}.vseg button{all:unset;cursor:pointer;font-size:12.5px;font-weight:800;color:#5b6478;padding:5px 12px;border-radius:999px}.vseg button.on{background:#fff;color:#27417f;box-shadow:0 1px 4px rgba(29,58,110,.18)}.vseg button:focus-visible{outline:2px solid #5380f0}',
     '.tg{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#46566f;margin:0 0 4px}.tg i{display:inline-block;width:18px;border-top:2px dashed #2b3245}',
     '@media (max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:620px){.grid{grid-template-columns:1fr}}'
   ].join('\n');
@@ -630,7 +631,29 @@
     });
   }
   function fmtN(n) { return n == null ? '' : (Math.round(n * 10) / 10).toString(); }
-  function oxSvg(o) {
+  /* 보기 바꾸기: 평소 막대, [📈 선]을 누르면 예전 선 그래프 (페이지를 열 때마다 막대로 시작) */
+  var OXVIEW = 'bar';
+  function oxSvg(o) { return OXVIEW === 'line' ? oxSvgLine(o) : oxSvgBar(o); }
+  function oxSvgLine(o) {
+    var W = 280, H = 118, x0 = 40, x1 = 262, y0 = 14, y1 = 88, X = [x0, (x0 + x1) / 2, x1], vals = o.v.concat([o.ts, o.tl]).filter(function (n) { return n != null; });
+    if (o.v[0] == null || (o.v[1] == null && o.v[2] == null)) return '<div class="empty">아직 4주·8주 값을 적지 않았어요</div>';
+    var lo = Math.min.apply(0, vals), hi = Math.max.apply(0, vals); if (lo === hi) { lo -= 1; hi += 1; } var pad = (hi - lo) * .12; lo -= pad; hi += pad;
+    var Y = function (n) { return y1 - (n - lo) / (hi - lo) * (y1 - y0); }, s = '', lab = ['초기', '4주', '8주'], u = o.unit && o.unit.charAt(0) === '/' ? o.unit : o.unit ? ' ' + o.unit : '';
+    s += '<line x1="' + x0 + '" y1="' + y1 + '" x2="' + x1 + '" y2="' + y1 + '" stroke="#dfe5ee"/><line x1="' + x0 + '" y1="' + y0 + '" x2="' + x1 + '" y2="' + y0 + '" stroke="#f0f3f8"/>';
+    s += '<text x="' + (x0 - 6) + '" y="' + (y0 + 4) + '" font-size="10" fill="#8a94a6" text-anchor="end">' + fmtN(hi - pad) + '</text><text x="' + (x0 - 6) + '" y="' + (y1 + 3) + '" font-size="10" fill="#8a94a6" text-anchor="end">' + fmtN(lo + pad) + '</text>';
+    lab.forEach(function (l, i) { s += '<text x="' + X[i] + '" y="' + (H - 6) + '" font-size="11" fill="#6b7a90" text-anchor="middle">' + l + '</text>'; });
+    [[o.ts, 1, '4주 목표'], [o.tl, 2, '8주 목표']].forEach(function (t) { if (t[0] == null) return; var x = X[t[1]], y = Y(t[0]); s += '<line x1="' + (x - 22) + '" y1="' + y + '" x2="' + (x + 22) + '" y2="' + y + '" stroke="#2b3245" stroke-width="1.5" stroke-dasharray="4 3"><title>' + t[2] + ' ' + fmtN(t[0]) + u + '</title></line>'; });
+    var pts = o.v.map(function (n, i) { return n == null ? null : [X[i], Y(n), n, i]; }).filter(Boolean);
+    s += '<polyline points="' + pts.map(function (p) { return p[0] + ',' + p[1]; }).join(' ') + '" fill="none" stroke="#3f66cf" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+    pts.forEach(function (p, j) {
+      s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="4.5" fill="#3f66cf" stroke="#fff" stroke-width="2"/>';
+      if (j === 0 || j === pts.length - 1) s += '<text x="' + p[0] + '" y="' + (p[1] - 9) + '" font-size="11" font-weight="800" fill="#1d2a44" text-anchor="' + (j === 0 ? 'start' : 'end') + '">' + fmtN(p[2]) + '</text>';
+      s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="13" fill="transparent"><title>' + lab[p[3]] + ': ' + fmtN(p[2]) + u + '</title></circle>';
+    });
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(o.name + ': 초기 ' + fmtN(o.v[0]) + ', 4주 ' + fmtN(o.v[1]) + ', 8주 ' + fmtN(o.v[2])) + '">' + s + '</svg>' +
+      ((o.ts != null || o.tl != null) ? '<span class="tg"><i></i>목표' + (o.ts != null ? ' · 4주 ' + fmtN(o.ts) : '') + (o.tl != null ? ' · 8주 ' + fmtN(o.tl) : '') + '</span>' : '');
+  }
+  function oxSvgBar(o) {
     /* 2026-12-02 사용자 요청: 선 그래프 → 막대 그래프. 막대는 0에서 시작(높이 비교가 정직하게), 시점이 지날수록 같은 파랑이 진해짐.
        점선 = 그 시점의 목표(4주 단기 · 8주 장기), 목표 숫자는 그래프 아래 줄에 따로 적음(막대와 겹치지 않게) */
     var W = 280, H = 124, y0 = 18, y1 = 96, X = [72, 140, 208], BW = 46, COL = ['#c3d0ee', '#8aa3e6', '#3f66cf'], lab = ['초기', '4주', '8주'];
@@ -657,7 +680,8 @@
   function oxHtml(D) {
     var done = D.filter(function (o) { return o.v[2] != null; }).length, mc = D.filter(function (o) { return o.tags.some(function (t) { return t[1] === 'ok' && /MCID/.test(t[0]); }); }).length;
     var got = D.filter(function (o) { return /^(\d{3,}|100)/.test(o.r8); }).length;
-    return '<div class="hd"><b>📈 결과 지표 그래프</b><span class="sum"><span>측정한 지표 ' + done + ' / ' + D.length + '</span><span class="g">✓ MCID 넘음 ' + mc + '</span><span class="g">✓ 8주 목표 도달 ' + got + '</span></span><span class="sp"></span></div>' +
+    return '<div class="hd"><b>📈 결과 지표 그래프</b><span class="sum"><span>측정한 지표 ' + done + ' / ' + D.length + '</span><span class="g">✓ MCID 넘음 ' + mc + '</span><span class="g">✓ 8주 목표 도달 ' + got + '</span></span><span class="sp"></span>' +
+      '<span class="vseg" role="group" aria-label="그래프 모양"><button type="button" data-oxv="bar" class="' + (OXVIEW === 'bar' ? 'on' : '') + '">📊 막대</button><button type="button" data-oxv="line" class="' + (OXVIEW === 'line' ? 'on' : '') + '">📈 선</button></span></div>' +
       '<div class="grid">' + D.map(function (o) {
         var tags = o.tags.slice(0, 2).map(function (t) { return '<span class="tag ' + t[1] + '">' + (t[1] === 'ok' ? '✓ ' : t[1] === 'no' ? '! ' : '') + esc(t[0]) + '</span>'; }).join('');
         return '<button type="button" class="c" data-oxk="' + esc(o.k) + '" title="눌러서 이 지표의 수치·판정·해석을 팝업으로 보기"><span class="t">' + esc(o.name) + '</span><span class="d">' + esc(o.sub) + (o.low ? ' ↓' : ' ↑') + '</span>' + oxSvg(o) +
@@ -674,14 +698,14 @@
       bar = document.createElement('div'); bar.id = 'waOxFold'; bar.setAttribute('data-ix-own', '');
       tbl.parentNode.insertBefore(host, tbl); tbl.parentNode.insertBefore(bar, tbl);
       var sr = host.attachShadow({ mode: 'open' }); sr.innerHTML = '<style>' + OX_CSS + '</style><div id="r"></div>';
-      sr.addEventListener('click', function (e) { var c = e.target.closest('[data-oxk]'); if (c) oxGo(c.getAttribute('data-oxk')); });
+      sr.addEventListener('click', function (e) { var v = e.target.closest('[data-oxv]'); if (v) { OXVIEW = v.getAttribute('data-oxv'); oxSig = ''; ensureOx(); return; } var c = e.target.closest('[data-oxk]'); if (c) oxGo(c.getAttribute('data-oxk')); });
       oxSig = '';
     }
     tbl.classList.toggle('wa-oxfold', !OXOPEN);
     var n = tbl.querySelectorAll('.ox-ind').length;
     var bh = '<button type="button" class="wa-oxbtn" data-oxfold>' + (OXOPEN ? '📋 수치 입력·해석 칸 접기 ▴' : '📋 수치 입력·해석 칸 펼치기 ▾') + '</button><span>지표 ' + n + '개의 초기·4주·8주 값, 목표, MCID 판정, 임상적 해석을 적는 칸이에요' + (OXOPEN ? '' : ' · 그래프 카드를 누르면 그 지표 수치만 팝업으로 떠요') + '</span>';
     if (bar.getAttribute('data-h') !== bh) { bar.innerHTML = bh; bar.setAttribute('data-h', bh); }
-    var D = oxData(), sig = JSON.stringify(D);
+    var D = oxData(), sig = JSON.stringify(D) + OXVIEW;
     if (sig !== oxSig) { oxSig = sig; host.shadowRoot.getElementById('r').innerHTML = oxHtml(D); }
     if (OXPOP) oxPopApply();
   }
@@ -754,6 +778,15 @@
     '.stp{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}',
     '.dot{width:24px;height:24px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #dfe5ee;display:grid;place-items:center;font-size:11px;font-weight:900;color:#fff}',
     '.stp b{font-size:11px;color:#6b7a90;font-weight:700}.stp span{font-size:12px;font-weight:800;color:#2b3245}',
+'.vseg{display:inline-flex;background:#eef1f6;border-radius:999px;padding:3px;gap:2px}.vseg button{all:unset;cursor:pointer;font-size:12.5px;font-weight:800;color:#5b6478;padding:5px 12px;border-radius:999px}.vseg button.on{background:#fff;color:#27417f;box-shadow:0 1px 4px rgba(29,58,110,.18)}.vseg button:focus-visible{outline:2px solid #5380f0}',
+    '.chips{display:flex;flex-wrap:wrap;gap:8px}',
+    '.sc{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;padding:9px 12px;background:#fff;border:1px solid #e3e8f0;border-radius:14px;min-width:200px;transition:border-color .15s,box-shadow .15s}',
+    '.sc:hover{border-color:#9db4f2;box-shadow:0 4px 14px rgba(39,65,127,.10)}.sc b{display:block;font-size:13px;color:#1d2a44}.sc small{display:block;font-size:11px;color:#6b7a90}.sc .pv{margin-left:auto;font-size:13px;font-weight:800;color:#1d2a44;text-align:right}',
+    '.itiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}',
+    '.it{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 8px 9px;background:#fff;border:1px solid #e3e8f0;border-radius:14px;text-align:center;transition:border-color .15s,box-shadow .15s}',
+    '.it:hover{border-color:#9db4f2;box-shadow:0 4px 14px rgba(39,65,127,.10)}.it.off{opacity:.55}',
+    '.it .th{display:grid;place-items:center;width:100%;height:64px;border-radius:9px;background:#f6f8fc;overflow:hidden}.it .th svg{width:100%!important;height:100%!important}.it .cic{font-size:30px}',
+    '.it .nm{font-size:12.5px;font-weight:800;color:#1d2a44;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.it .st{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:#46566f}',
     '@media (max-width:760px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.ar{grid-template-columns:1fr}}'
   ].join('\n');
   var GST = { '달성': ['ok', '✓', '달성'], '부분 달성': ['mid', '◐', '부분 달성'], '미달성': ['bad', '✕', '미달성'], '': ['na', '?', '미판정'] };
@@ -785,96 +818,188 @@
   function goalHtml(G) {
     var cnt = { ok: 0, mid: 0, bad: 0, na: 0 }; G.forEach(function (g) { cnt[GST[g.st][0]]++; });
     var seg = function (k) { return cnt[k] ? '<i class="s-' + k + '" style="flex:' + cnt[k] + '"></i>' : ''; };
-    var tile = function (g) { var s = GST[g.st]; return '<button type="button" class="tl" data-gk="' + esc(g.k) + '" title="눌러서 이 목표의 판단 근거 보기"><span class="big s-' + s[0] + '">' + s[1] + '</span><span class="code">' + esc(g.code) + '</span><span class="nm">' + esc(g.name) + '</span><span class="st">' + s[2] + '</span></button>'; };
+    var tile = function (g) { var s = GST[g.st]; return '<button type="button" class="tl" data-rk="g|' + esc(g.k) + '" title="눌러서 이 목표의 판단 근거 보기"><span class="big s-' + s[0] + '">' + s[1] + '</span><span class="code">' + esc(g.code) + '</span><span class="nm">' + esc(g.name) + '</span><span class="st">' + s[2] + '</span></button>'; };
     var grp = function (term, lab) { var L = G.filter(function (g) { return g.term === term; }); return L.length ? '<div class="grp"><small>' + lab + '</small><div class="tiles">' + L.map(tile).join('') + '</div></div>' : ''; };
     var other = G.filter(function (g) { return !g.term; });
-    return '<div class="hd"><b>🎯 목표 달성</b><span class="leg"><span><i class="ic s-ok">✓</i>달성 ' + cnt.ok + '</span><span><i class="ic s-mid">◐</i>부분 달성 ' + cnt.mid + '</span><span><i class="ic s-bad">✕</i>미달성 ' + cnt.bad + '</span>' + (cnt.na ? '<span><i class="ic s-na">?</i>미판정 ' + cnt.na + '</span>' : '') + '</span><span class="sp"></span></div>' +
+    return '<div class="hd"><b>🎯 목표 달성</b><span class="leg"><span><i class="ic s-ok">✓</i>달성 ' + cnt.ok + '</span><span><i class="ic s-mid">◐</i>부분 달성 ' + cnt.mid + '</span><span><i class="ic s-bad">✕</i>미달성 ' + cnt.bad + '</span>' + (cnt.na ? '<span><i class="ic s-na">?</i>미판정 ' + cnt.na + '</span>' : '') + '</span><span class="sp"></span>' + segHtml('g') + '</div>' + (VM.g === 'tbl' ? '' :
       '<div class="bar" role="img" aria-label="목표 ' + G.length + '개 중 달성 ' + cnt.ok + '개">' + seg('ok') + seg('mid') + seg('bad') + seg('na') + '</div>' +
-      grp('STG', '4주 단기목표') + grp('LTG', '8주 장기목표') + (other.length ? '<div class="grp"><small>기타 목표</small><div class="tiles">' + other.map(tile).join('') + '</div></div>' : '');
+      grp('STG', '4주 단기목표') + grp('LTG', '8주 장기목표') + (other.length ? '<div class="grp"><small>기타 목표</small><div class="tiles">' + other.map(tile).join('') + '</div></div>' : ''));
   }
   function actHtml(A) {
     var lab = ['초기', '4주', '8주'];
-    return '<div class="hd"><b>🚶 활동 상태</b><span class="leg"><span><i class="ic s-bad">!</i>제한 있음</span><span><i class="ic s-mid">◐</i>줄어듦</span><span><i class="ic s-ok">✓</i>제한 없음</span></span><span class="sp"></span></div><div class="acts">' +
+    return '<div class="hd"><b>🚶 활동 상태</b><span class="leg"><span><i class="ic s-bad">!</i>제한 있음</span><span><i class="ic s-mid">◐</i>줄어듦</span><span><i class="ic s-ok">✓</i>제한 없음</span></span><span class="sp"></span>' + segHtml('a') + '</div>' + (VM.a === 'tbl' ? '' : '<div class="acts">' +
       A.map(function (a) {
-        return '<button type="button" class="ar" data-ai="' + a.i + '" title="눌러서 기록 내용 보기"><span class="an">' + esc(a.name) + '<small>' + esc(a.sub) + '</small></span><span class="trk">' +
+        return '<button type="button" class="ar" data-rk="a|' + a.i + '" title="눌러서 기록 내용 보기"><span class="an">' + esc(a.name) + '<small>' + esc(a.sub) + '</small></span><span class="trk">' +
           a.v.map(function (t, j) { var L = a.want && j === 0 ? ['na', '★', '목표 설정'] : lvOf(t); return '<span class="stp"><span class="dot s-' + L[0] + '">' + L[1] + '</span><b>' + lab[j] + '</b><span>' + L[2] + '</span></span>'; }).join('') + '</span></button>';
-      }).join('') + '</div>';
+      }).join('') + '</div>');
   }
-  var RPOP = null, gvSig = '', avSig = '', GVOPEN = { g: false, a: false };
-  function vizHost(id, sec) {
+  /* ===== 공통: [🖼 그림 | 📋 표] 보기 바꾸기 + 표의 한 줄만 팝업 =====
+     평소에는 그림(타일·단계·그래프)만 보이고 글·수치 표는 접힘. [📋 표]를 누르면 표로, 그림의 칸을 누르면 그 줄만 팝업.
+     팝업은 기록지 표를 그 자리에서 띄우는 방식(position:fixed)이라 팝업에서 고쳐도 기록지 그대로 저장됨. */
+  var VM = {}, RPOP = null;
+  function segHtml(id) { var t = VM[id] === 'tbl'; return '<span class="vseg" role="group" aria-label="보기 바꾸기"><button type="button" data-vm="' + id + '" data-v="pic" class="' + (t ? '' : 'on') + '">🖼 그림</button><button type="button" data-vm="' + id + '" data-v="tbl" class="' + (t ? 'on' : '') + '">📋 표</button></span>'; }
+  function vHost(id, put, ok) {
     var h = $('#' + id);
-    if (!h || h.previousElementSibling !== sec.h) {
-      if (h) h.remove(); h = document.createElement('div'); h.id = id; h.setAttribute('data-ix-own', ''); h.className = 'wa-gviz';
-      sec.h.insertAdjacentElement('afterend', h);
+    if (!h || !h.isConnected || !ok(h)) {
+      if (h) h.remove(); h = document.createElement('div'); h.id = id; h.className = 'wa-gviz'; h.setAttribute('data-ix-own', ''); put(h);
       var sr = h.attachShadow({ mode: 'open' }); sr.innerHTML = '<style>' + GV_CSS + '</style><div id="r"></div>';
-      sr.addEventListener('click', function (e) { var t = e.target.closest('[data-gk],[data-ai]'); if (!t) return; if (t.hasAttribute('data-gk')) rowPop('g', t.getAttribute('data-gk')); else rowPop('a', +t.getAttribute('data-ai')); });
-      if (id === 'waGoalViz') gvSig = ''; else avSig = '';
+      sr.addEventListener('click', vClick); h._sig = '';
     }
     return h;
   }
-  function foldBar(id, key, before, txt) {
-    var b = $('#' + id);
-    if (!b || b.nextElementSibling !== before) { if (b) b.remove(); b = document.createElement('div'); b.id = id; b.className = 'wa-gfold'; b.setAttribute('data-ix-own', ''); before.parentNode.insertBefore(b, before); }
-    var h = '<button type="button" class="wa-oxbtn" data-gfold="' + key + '">' + (GVOPEN[key] ? '📋 표 접기 ▴' : '📋 표로 보기 ▾') + '</button><span>' + txt + '</span>';
-    if (b.getAttribute('data-h') !== h) { b.innerHTML = h; b.setAttribute('data-h', h); }
+  function vRender(h, sig, html) { if (h._sig !== sig) { h._sig = sig; h.shadowRoot.getElementById('r').innerHTML = html; } }
+  function vFold(els, id) { els.forEach(function (el) { if (el) el.classList.toggle('wa-gfolded', VM[id] !== 'tbl'); }); }
+  var POPS = {};   /* id → function(key) : {tw, tr, title} */
+  function vClick(e) {
+    var t = e.target.closest('[data-vm],[data-rk]'); if (!t) return;
+    if (t.hasAttribute('data-vm')) { VM[t.getAttribute('data-vm')] = t.getAttribute('data-v'); vTick(true); return; }
+    var p = t.getAttribute('data-rk').split('|'); rowPop(p[0], p.slice(1).join('|'));
   }
-  function ensureGoalViz() {
-    var g = secTable(GRE), a = secTable(ARE);
-    if (g) {
-      var host = vizHost('waGoalViz', g);
-      foldBar('waGoalFold', 'g', g.tw, '목표 문장, 달성 여부 고르기, 판단 근거를 적는 표예요 · 타일을 누르면 그 목표만 팝업으로 떠요');
-      [g.tw].concat(sideNotes(g)).forEach(function (el) { el.classList.toggle('wa-gfolded', !GVOPEN.g); });
-      var G = goalData(g.tw), s1 = JSON.stringify(G); if (s1 !== gvSig) { gvSig = s1; host.shadowRoot.getElementById('r').innerHTML = goalHtml(G); }
-    }
-    if (a) {
-      var host2 = vizHost('waActViz', a);
-      foldBar('waActFold', 'a', a.tw, '초기·4주·8주 활동 기록을 적는 표예요 · 줄을 누르면 그 활동 기록만 팝업으로 떠요');
-      [a.tw].concat(sideNotes(a)).forEach(function (el) { el.classList.toggle('wa-gfolded', !GVOPEN.a); });
-      var A = actData(a.tw), s2 = JSON.stringify(A); if (s2 !== avSig) { avSig = s2; host2.shadowRoot.getElementById('r').innerHTML = actHtml(A); }
-    }
-    if (RPOP) rowPopApply();
-  }
-  function rowPop(kind, key) {
-    var sec = secTable(kind === 'g' ? GRE : ARE); if (!sec) return;
-    RPOP = { kind: kind, key: key }; rowPopApply();
-    var tr = $('.wa-rsel', sec.tw), title = kind === 'g' ? '🎯 ' + (((tr && tr.querySelector('td b')) || {}).textContent || '목표') + ' — 달성 여부·판단 근거'
-      : '🚶 ' + (((tr && tr.querySelector('th')) || {}).textContent || '활동').replace(/^일상활동\s*—\s*/, '') + ' — 초기·4주·8주 기록';
+  function rowPop(id, key) {
+    if (!POPS[id]) return; RPOP = { id: id, key: key }; var r = rowPopApply(); if (!r) return;
     var bg = $('#waOxBg'); if (!bg) { bg = document.createElement('div'); bg.id = 'waOxBg'; document.body.appendChild(bg); }
-    bg.innerHTML = '<button type="button" class="wa-oxx" data-rpopclose aria-label="닫기">✕ 닫기</button><span class="wa-oxt">' + esc(title) + '</span>';
+    bg.innerHTML = '<button type="button" class="wa-oxx" data-rpopclose aria-label="닫기">✕ 닫기</button><span class="wa-oxt">' + esc(r.title) + '</span>';
     document.documentElement.style.overflow = 'hidden';
   }
   function rowPopApply() {
-    $$('#ptOx .wa-rpop').forEach(function (t) { t.classList.remove('wa-rpop'); }); $$('#ptOx .wa-rsel').forEach(function (t) { t.classList.remove('wa-rsel'); });
-    var html = document.documentElement; if (!RPOP) { html.removeAttribute('data-warowpop'); return; }
-    var sec = secTable(RPOP.kind === 'g' ? GRE : ARE); if (!sec) { rowPopClose(); return; }
-    var tr = RPOP.kind === 'g' ? $('tbody tr[data-gk="' + RPOP.key + '"]', sec.tw) : $$('tbody tr', sec.tw)[RPOP.key]; if (!tr) { rowPopClose(); return; }
-    sec.tw.classList.add('wa-rpop'); tr.classList.add('wa-rsel'); html.setAttribute('data-warowpop', RPOP.kind);
+    $$('.wa-rpop').forEach(function (t) { t.classList.remove('wa-rpop'); }); $$('.wa-rsel').forEach(function (t) { t.classList.remove('wa-rsel'); });
+    var html = document.documentElement; if (!RPOP) { html.removeAttribute('data-warowpop'); return null; }
+    var r = POPS[RPOP.id] && POPS[RPOP.id](RPOP.key); if (!r || !r.tw || !r.tr) { rowPopClose(); return null; }
+    r.tw.classList.add('wa-rpop'); r.tr.classList.add('wa-rsel'); html.setAttribute('data-warowpop', RPOP.id);
+    return r;
   }
   function rowPopClose() { RPOP = null; rowPopApply(); var bg = $('#waOxBg'); if (bg) bg.remove(); document.documentElement.style.overflow = ''; }
-  document.addEventListener('click', function (e) {
-    var t = e.target; if (!t.closest) return;
-    if (t.closest('[data-rpopclose]') || (t.id === 'waOxBg' && RPOP)) { rowPopClose(); return; }
-    var f = t.closest('[data-gfold]'); if (f) { var k = f.getAttribute('data-gfold'); GVOPEN[k] = !GVOPEN[k]; ensureGoalViz(); }
-  });
+  document.addEventListener('click', function (e) { var t = e.target; if (!t.closest) return; if (t.closest('[data-rpopclose]') || (t.id === 'waOxBg' && RPOP)) rowPopClose(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && RPOP) rowPopClose(); });
-  document.addEventListener('change', function (e) { if (e.target.closest && e.target.closest('#ptOx')) setTimeout(function () { try { ensureGoalViz(); } catch (x) { } }, 200); });
-  document.addEventListener('input', function (e) { if (e.target.closest && e.target.closest('#ptOx .ix-tw')) { clearTimeout(ensureGoalViz._t); ensureGoalViz._t = setTimeout(function () { try { ensureGoalViz(); } catch (x) { } }, 300); } });
+
+  /* --- 7 결과 ② 목표 달성 · ③ 활동 상태 --- */
+  POPS.g = function (k) { var s = secTable(GRE); if (!s) return null; var tr = $('tbody tr[data-gk="' + k + '"]', s.tw); return { tw: s.tw, tr: tr, title: '🎯 ' + (((tr && tr.querySelector('td b')) || {}).textContent || '목표') + ' — 달성 여부·판단 근거' }; };
+  POPS.a = function (k) { var s = secTable(ARE); if (!s) return null; var tr = $$('tbody tr', s.tw)[+k]; return { tw: s.tw, tr: tr, title: '🚶 ' + (((tr && tr.querySelector('th')) || {}).textContent || '활동').replace(/^일상활동\s*—\s*/, '') + ' — 초기·4주·8주 기록' }; };
+  function ensureGoalViz() {
+    var g = secTable(GRE), a = secTable(ARE);
+    if (g) {
+      var h = vHost('waGoalViz', function (el) { g.h.insertAdjacentElement('afterend', el); }, function (el) { return el.previousElementSibling === g.h; });
+      vFold([g.tw].concat(sideNotes(g)), 'g');
+      var G = goalData(g.tw); vRender(h, JSON.stringify(G) + VM.g, goalHtml(G));
+    }
+    if (a) {
+      var h2 = vHost('waActViz', function (el) { a.h.insertAdjacentElement('afterend', el); }, function (el) { return el.previousElementSibling === a.h; });
+      vFold([a.tw].concat(sideNotes(a)), 'a');
+      var A = actData(a.tw); vRender(h2, JSON.stringify(A) + VM.a, actHtml(A));
+    }
+    ['waGoalFold', 'waActFold'].forEach(function (id) { var b = $('#' + id); if (b) b.remove(); });
+  }
+
+  /* --- 7 결과: 신경학적 재검사 (감각·반사·근력) --- */
+  var NEURO = { '정상 유지': ['ok', '✓', '정상 유지'], '호전': ['ok', '↑', '호전'], '변화 없음(이상 지속)': ['mid', '!', '이상 지속'], '악화': ['bad', '✕', '악화'], '미측정': ['na', '·', '미측정'], '': ['na', '·', '미측정'] };
+  POPS.n = function (k) { var w = $('#waNeuro .wa-tw'), tr = w && $$('tbody tr', w)[+k]; return { tw: w, tr: tr, title: '🧠 ' + (((tr && tr.querySelector('td b')) || {}).textContent || '신경학적 재검사') + ' — 초기·4주·8주·메모' }; };
+  function ensureNeuroViz() {
+    var box = $('#waNeuro'), w = box && box.querySelector('.wa-tw'), h3 = box && box.querySelector('h3'); if (!w || !h3) return;
+    var h = vHost('waNeuroViz', function (el) { h3.insertAdjacentElement('afterend', el); }, function (el) { return el.previousElementSibling === h3; });
+    vFold([w, box.querySelector('.wa-hint')], 'n');
+    var R = $$('tbody tr', w).map(function (tr, i) {
+      var name = ((tr.querySelector('td b') || {}).textContent || '').trim(), init = (((tr.children[1] || {}).firstChild || {}).textContent || '').trim();
+      var sel = function (nw) { var s = tr.querySelector('select[data-nw="' + nw + '"]'); return s ? s.value : ''; };
+      return { i: i, name: name.replace(/\(.*\)/, '').trim(), sub: (name.match(/\((.*)\)/) || ['', ''])[1], init: init, v: [sel('mid'), sel('end')] };
+    });
+    var html = '<div class="hd"><b>🧠 신경학적 재검사</b><span class="leg"><span><i class="ic s-ok">✓</i>정상·호전</span><span><i class="ic s-mid">!</i>이상 지속</span><span><i class="ic s-bad">✕</i>악화</span><span><i class="ic s-na">·</i>미측정</span></span><span class="sp"></span>' + segHtml('n') + '</div>' +
+      (VM.n === 'tbl' ? '' : '<div class="acts">' + R.map(function (r) {
+        var I = /정상/.test(r.init) && !/이상|저하|감소|소실|비대칭/.test(r.init) ? ['ok', '✓', '정상'] : r.init ? ['bad', '!', '이상 소견'] : ['na', '·', '미기록'];
+        var st = [I].concat(r.v.map(function (v) { return NEURO[v] || ['na', '·', v || '미측정']; }));
+        return '<button type="button" class="ar" data-rk="n|' + r.i + '" title="눌러서 재검사 기록 보기"><span class="an">' + esc(r.name) + '<small>' + esc(r.sub) + '</small></span><span class="trk">' +
+          st.map(function (L, j) { return '<span class="stp"><span class="dot s-' + L[0] + '">' + L[1] + '</span><b>' + ['초기', '4주', '8주'][j] + '</b><span>' + esc(L[2]) + '</span></span>'; }).join('') + '</span></button>';
+      }).join('') + '</div>');
+    vRender(h, JSON.stringify(R) + VM.n, html);
+  }
+
+  /* --- ⑥ 반응 확인 ① 회기별 반응: 기록지 그래프는 그대로, 회기 칩(누르면 그 회기 줄 팝업) + 표 접기 --- */
+  function sesCard() { var P = $('#ptIx .ix-pane[data-pane="6"]'); if (!P) return null; return $$('.ix-t4card', P).filter(function (c) { return /회기별 반응/.test((c.querySelector('h3') || {}).textContent || ''); })[0] || null; }
+  POPS.r = function (k) { var c = sesCard(), tw = c && c.querySelector('.ix-t4b > .ix-tw'), tr = tw && $$('tbody tr', tw)[+k]; return { tw: tw, tr: tr, title: '📅 ' + (+k + 1) + '회기 — 통증 전·후 · 변화 · 이상반응 · 시행' }; };
+  function ensureSesViz() {
+    var c = sesCard(), b = c && c.querySelector('.ix-t4b'), tw = b && b.querySelector(':scope > .ix-tw'); if (!tw) return;
+    var chart = b.querySelector(':scope > svg');
+    var h = vHost('waSesViz', function (el) { (chart || tw).insertAdjacentElement('beforebegin', el); }, function (el) { return el.nextElementSibling === (chart || tw); });
+    vFold([tw].concat($$(':scope > .ix-mini', b)), 'r');
+    var R = $$('tbody tr', tw).map(function (tr, i) { var td = tr.children; return { i: i, no: ((td[0] || {}).textContent || '').replace(/\s+/g, ' ').trim(), date: ((td[1] || {}).textContent || '').trim(), pain: ((td[2] || {}).textContent || '').trim(), chg: ((td[3] || {}).textContent || '').trim(), ae: ((td[5] || {}).textContent || '').trim(), done: ((td[6] || {}).textContent || '').trim() }; });
+    var html = '<div class="hd"><b>📅 회기별 반응</b><span class="leg"><span>그래프 아래 회기를 누르면 그 회기 기록이 떠요</span></span><span class="sp"></span>' + segHtml('r') + '</div>' +
+      (VM.r === 'tbl' ? '' : '<div class="chips">' + R.map(function (r) {
+        var n = parseFloat(r.chg), cls = isNaN(n) ? 'na' : n >= 2 ? 'bad' : n > 0 ? 'mid' : 'ok', ae = r.ae && r.ae !== '없음';
+        return '<button type="button" class="sc" data-rk="r|' + r.i + '"><span class="dot s-' + cls + '">' + (cls === 'bad' ? '!' : cls === 'ok' ? '✓' : cls === 'mid' ? '↑' : '·') + '</span><span><b>' + esc(r.no.replace(/재평가/, '').trim()) + '회기' + (/재평가/.test(r.no) ? ' · 재평가' : '') + '</b><small>' + esc(r.date) + '</small></span><span class="pv">통증 ' + esc(r.pain) + '<small>변화 ' + esc(r.chg) + (ae ? ' · ⚠ 이상반응' : '') + '</small></span></button>';
+      }).join('') + '</div>');
+    vRender(h, JSON.stringify(R) + VM.r, html);
+  }
+
+  /* --- ⑤ 회기별 시행 기록: 시행한 중재를 타일(운동 그림)로 + 표 접기 + 누르면 그 중재 줄 팝업 --- */
+  var CLS_IC = { '운동치료': '🏃', '기능·과제 훈련': '🎯', '수기치료': '🤲', '신경가동술': '🧵', '물리적 인자': '♨️', '환자 교육': '💬', '환경·인체공학적 조정': '🪑' };
+  function itemsTw(card, si) { var inp = card.querySelector('[data-b^="ses.' + si + '.items."]'); return inp ? inp.closest('.ix-tw') : null; }
+  POPS.s = function (k) { var p = k.split('.'), card = $('#ptIx .ix-pane[data-pane="5"] details.ix-card[data-si="' + p[0] + '"]'), tw = card && itemsTw(card, p[0]), inp = tw && tw.querySelector('[data-b="ses.' + p[0] + '.items.' + p[1] + '.done"]'), tr = inp && inp.closest('tr'); return { tw: tw, tr: tr, title: '🩺 ' + (+p[0] + 1) + '회기 · ' + (((tr && tr.querySelector('b')) || {}).textContent || '시행한 중재') }; };
+  function ensureSesItemsViz() {
+    var S = St(), P = $('#ptIx .ix-pane[data-pane="5"]'); if (!S || !P) return;
+    $$('details.ix-card[data-si]', P).forEach(function (card) {
+      var si = card.getAttribute('data-si'), tw = itemsTw(card, si), ses = (S.ses || [])[+si]; if (!tw || !ses) return;
+      var id = 'waSesItems' + si, vk = 's' + si;
+      var h = vHost(id, function (el) { tw.insertAdjacentElement('beforebegin', el); }, function (el) { return el.nextElementSibling === tw; });
+      vFold([tw], vk);
+      var items = (ses.items || []).map(function (it, j) {
+        var c = (S.cards || []).find(function (x) { return x.id === it.cardId; }) || {};
+        return { j: j, name: it.name || c.name || '', cls: it.cls || c.cls || '', done: !!it.done, dose: it.dose || '', min: it.min || '', fig: figFor({ name: (it.name || c.name || ''), method: c.method || '' }) };
+      });
+      var n = items.filter(function (x) { return x.done; }).length;
+      var html = '<div class="hd"><b>🩺 시행한 중재</b><span class="leg"><span><i class="ic s-ok">✓</i>시행 ' + n + ' / ' + items.length + '</span><span>타일을 누르면 그 중재의 용량·보조·시간 기록이 떠요</span></span><span class="sp"></span>' + segHtml(vk) + '</div>' +
+        (VM[vk] === 'tbl' ? '' : '<div class="itiles">' + items.map(function (x) {
+          var F = window.GGQ_FIG, th = x.fig && F ? F.still(x.fig, 'person') : '<span class="cic">' + (CLS_IC[x.cls] || '🩺') + '</span>';
+          return '<button type="button" class="it' + (x.done ? '' : ' off') + '" data-rk="s|' + si + '.' + x.j + '"><span class="th">' + th + '</span><span class="nm">' + esc(x.name) + '</span><span class="st"><i class="ic s-' + (x.done ? 'ok' : 'na') + '">' + (x.done ? '✓' : '·') + '</i>' + (x.done ? '시행' : '미시행') + (x.min ? ' · ' + esc(x.min) + '분' : '') + '</span></button>';
+        }).join('') + '</div>');
+      vRender(h, JSON.stringify(items) + VM[vk], html);
+    });
+  }
+
+  /* --- ③ 중재 카드 제목 줄에 운동 그림 (누르면 8 설문도구 운동 방법 팝업) --- */
+  function ensureCardFigs() {
+    var S = St(), P = $('#ptIx .ix-pane[data-pane="3"]'); if (!S || !P || !window.GGQ_FIG) return;
+    $$('details.ix-card[data-ci] > summary', P).forEach(function (sm) {
+      var c = (S.cards || [])[+sm.parentNode.getAttribute('data-ci')]; if (!c) return;
+      var fid = c.cls === '운동치료' || c.cls === '기능·과제 훈련' ? figFor({ name: c.name || '', method: c.method || '' }) : '';
+      var old = sm.querySelector(':scope > .wa-cfig');
+      if (!fid) { if (old) old.remove(); return; }
+      if (old && old.getAttribute('data-expop') === fid) return;
+      if (old) old.remove();
+      var el = document.createElement('span'); el.className = 'wa-cfig'; el.setAttribute('data-expop', fid); el.setAttribute('data-ix-own', ''); el.setAttribute('role', 'button'); el.tabIndex = 0;
+      el.title = '눌러서 운동 방법 보기 (8 설문도구)'; el.innerHTML = window.GGQ_FIG.still(fid, 'person');
+      sm.insertBefore(el, sm.firstChild);
+    });
+  }
+  /* summary 안의 그림을 눌러도 카드가 접히거나 펼쳐지지 않게 (운동 방법 팝업만) */
+  document.addEventListener('click', function (e) { var f = e.target.closest && e.target.closest('summary > .wa-cfig'); if (f) { e.preventDefault(); e.stopPropagation(); openExPop(f.getAttribute('data-expop')); } }, true);
+
+  function vTick(force) {
+    if (force) $$('.wa-gviz').forEach(function (h) { h._sig = ''; });
+    try { ensureGoalViz(); } catch (e) { console.warn('[ixplus] goal', e); }
+    try { ensureNeuroViz(); } catch (e) { console.warn('[ixplus] neuro', e); }
+    try { ensureSesViz(); } catch (e) { console.warn('[ixplus] ses', e); }
+    try { ensureSesItemsViz(); } catch (e) { console.warn('[ixplus] items', e); }
+    try { ensureCardFigs(); } catch (e) { console.warn('[ixplus] cardfig', e); }
+    if (RPOP) rowPopApply();
+  }
+  document.addEventListener('change', function (e) { if (e.target.closest && e.target.closest('#ptOx,#ptIx .ix-pane[data-pane="5"],#waNeuro')) setTimeout(function () { vTick(); }, 200); });
+  document.addEventListener('input', function (e) { if (e.target.closest && e.target.closest('#ptOx .ix-tw,#ptIx .ix-pane[data-pane="5"],#waNeuro')) { clearTimeout(vTick._t); vTick._t = setTimeout(function () { vTick(); }, 300); } });
   css.textContent += '\n' + [
-    'html body #ptOx .wa-gviz{display:block;margin:4px 0 8px}',
-    'html body #ptOx .wa-gfold{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:2px 0 14px;padding:9px 12px;border:1px dashed #c9d3e2;border-radius:12px;background:#f8fafd}',
-    'html body #ptOx .wa-gfold span{font-size:12.5px;color:#6b7a90!important;-webkit-text-fill-color:#6b7a90!important}',
-    'html body #ptOx .wa-gfold .wa-oxbtn{appearance:none;border:1px solid #27417f!important;background:#fff!important;color:#27417f!important;-webkit-text-fill-color:#27417f!important;font:800 13px/1.2 "Noto Sans KR","Malgun Gothic",sans-serif;border-radius:9px;padding:7px 12px;cursor:pointer;box-shadow:none!important;margin:0!important}',
-    'html body #ptOx .wa-gfolded{display:none!important}',
+    'html body .wa-gviz{display:block;margin:4px 0 8px}',
+    'html body .wa-gfolded{display:none!important}',
     /* 표의 한 줄만 팝업 */
-    'html[data-warowpop] body #ptOx .ix-tw.wa-rpop{display:block!important;position:fixed!important;z-index:2147483002!important;left:50%!important;top:calc(6vh + 52px)!important;transform:translateX(-50%)!important;width:min(900px,calc(100% - 32px))!important;max-height:calc(88vh - 52px)!important;overflow:auto!important;margin:0!important;background:#fff!important;border-radius:0 0 18px 18px!important;box-shadow:0 18px 50px rgba(0,0,0,.28)!important;padding:8px!important}',
-    'html[data-warowpop] body #ptOx .ix-tw.wa-rpop tbody tr:not(.wa-rsel){display:none!important}',
-    '@media print{html body #ptOx .wa-gfolded{display:block!important}.wa-gfold{display:none!important}}'
+    'html[data-warowpop] body .wa-rpop{display:block!important;position:fixed!important;z-index:2147483002!important;left:50%!important;top:calc(6vh + 52px)!important;transform:translateX(-50%)!important;width:min(900px,calc(100% - 32px))!important;max-height:calc(88vh - 52px)!important;overflow:auto!important;margin:0!important;background:#fff!important;border-radius:0 0 18px 18px!important;box-shadow:0 18px 50px rgba(0,0,0,.28)!important;padding:8px!important}',
+    'html[data-warowpop] body .wa-rpop tbody tr:not(.wa-rsel){display:none!important}',
+    /* ③ 카드 제목 줄의 운동 그림 */
+    'html body #ptIx summary > .wa-cfig{display:inline-block;vertical-align:middle;width:64px;margin:0 8px 0 0;border:1px solid #e3e8f0;border-radius:8px;background:#fafbfd;line-height:0;cursor:zoom-in;overflow:hidden}',
+    'html body #ptIx summary > .wa-cfig svg{width:100%!important;height:auto}',
+    'html body #ptIx summary > .wa-cfig:hover{border-color:#5380f0;box-shadow:0 0 0 3px rgba(83,128,240,.2)}',
+    '@media print{html body .wa-gfolded{display:block!important}.wa-gviz .vseg{display:none!important}}'
   ].join('\n');
 
-  function tick() { try { ensureBoard(); } catch (e) { console.warn('[ixplus] board', e); } try { ensureT4(); } catch (e) { console.warn('[ixplus] letter', e); } try { ensureOx(); } catch (e) { console.warn('[ixplus] ox', e); } try { ensureGoalViz(); } catch (e) { console.warn('[ixplus] goal', e); } }
+  function tick() { try { ensureBoard(); } catch (e) { console.warn('[ixplus] board', e); } try { ensureT4(); } catch (e) { console.warn('[ixplus] letter', e); } try { ensureOx(); } catch (e) { console.warn('[ixplus] ox', e); } vTick(); }
   (function watch() {
     var ix = document.getElementById('ptIx'); if (!ix) { setTimeout(watch, 800); return; }
-    var t = null; new MutationObserver(function (ms) { if (ms.every(function (m) { return m.target.closest && m.target.closest('#waHxEd,#waEvbHost,#waEvbHost3,#waHlHost,#waSrcWrap'); })) return; clearTimeout(t); t = setTimeout(tick, 140); }).observe(ix, { childList: true, subtree: true });
+    var t = null; new MutationObserver(function (ms) { if (ms.every(function (m) { return m.target.closest && m.target.closest('#waHxEd,#waEvbHost,#waEvbHost3,#waHlHost,#waSrcWrap,.wa-gviz,.wa-cfig'); })) return; clearTimeout(t); t = setTimeout(tick, 140); }).observe(ix, { childList: true, subtree: true });
     tick();
   })();
   setInterval(tick, 1500);
