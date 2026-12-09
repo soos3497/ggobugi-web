@@ -40,11 +40,12 @@
     'html body main #signoff table.wa-sg-tb th.role{width:13%}',
     'html body main #signoff table.wa-sg-tb th.k{width:10%;font-weight:700}',
     'html body main #signoff table.wa-sg-tb input[type=text]{width:100%;box-sizing:border-box}',
-    '.wa-pad{position:relative;height:86px;border:1px dashed #9aa3b2;border-radius:4px;background:#fcfcfa;touch-action:none;cursor:crosshair}',
+    /* 2026-12-09: 서명 칸을 보통 서명 크기로 (260×80px, 인쇄 약 7×2cm). 예전: 칸 폭 전체 × 86px */
+    '.wa-pad{position:relative;width:260px;max-width:100%;height:80px;border:1px dashed #9aa3b2;border-radius:4px;background:#fcfcfa;touch-action:none;cursor:crosshair}',
     '.wa-pad canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}',
     '.wa-pad .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12.5px;color:#8a93a3;pointer-events:none}',
     '.wa-pad.done{border-style:solid;border-color:#1d3a6e;background:#fff}.wa-pad.done .ph{display:none}',
-    '.wa-pad-f{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:11.5px;color:#5b6478}',
+    '.wa-pad-f{display:flex;align-items:center;gap:6px;width:260px;max-width:100%;margin-top:3px;font-size:11.5px;color:#5b6478}',
     '.wa-pad-f .st{flex:1}.wa-pad-f .st.ok{color:#1f6b43;font-weight:700}',
     'html body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9) main #signoff .wa-pad-f button{all:unset;cursor:pointer;font-size:11.5px!important;font-weight:700!important;color:#8a2a22!important;-webkit-text-fill-color:#8a2a22!important;border:1px solid #d8b4b0!important;border-radius:5px!important;padding:2px 8px!important;background:#fff!important;box-shadow:none!important;min-height:0!important;width:auto!important;height:auto!important}',
     '.wa-sg-why{display:flex;flex-wrap:wrap;gap:4px 14px}',
@@ -58,7 +59,7 @@
 
   function pad(id, st) {
     var s = st.sig && st.sig[id];
-    return '<div class="wa-pad' + (s ? ' done' : '') + '" data-pad="' + id + '"><canvas></canvas><span class="ph">✍ 여기에 서명해 주세요 (마우스·손가락·펜)</span></div>' +
+    return '<div class="wa-pad' + (s ? ' done' : '') + '" data-pad="' + id + '"><canvas></canvas><span class="ph" title="마우스·손가락·펜으로 서명">✍ 여기에 서명해 주세요</span></div>' +
       '<div class="wa-pad-f"><span class="st' + (s ? ' ok' : '') + '">' + (s ? '✔ 서명 완료 · ' + esc(s.at) : '서명 전') + '</span><button type="button" data-padclr="' + id + '">지우기</button></div>';
   }
   function val(st, k, live) { return st.f && st.f[k] != null ? st.f[k] : (live || ''); }
@@ -105,7 +106,10 @@
     function redraw() {
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
       var s = (load().sig || {})[id]; if (!s || !s.img) return;
-      var im = new Image(); im.onload = function () { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(im, 0, 0, cv.width, cv.height); }; im.src = s.img;
+      var im = new Image(); im.onload = function () { ctx.setTransform(1, 0, 0, 1, 0, 0);
+        /* 칸 크기가 바뀌어도(예전 넓은 칸에서 한 서명 등) 서명이 눌리지 않게 비율을 지켜 가운데에 맞춤 */
+        var k = Math.min(cv.width / im.width, cv.height / im.height), dw = im.width * k, dh = im.height * k;
+        ctx.drawImage(im, (cv.width - dw) / 2, (cv.height - dh) / 2, dw, dh); }; im.src = s.img;
     }
     function pt(e) { var r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1; return { x: (e.clientX - r.left) * dpr, y: (e.clientY - r.top) * dpr, p: e.pressure || 0.5 }; }
     cv.addEventListener('pointerdown', function (e) {
