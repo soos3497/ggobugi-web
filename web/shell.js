@@ -649,7 +649,7 @@
     /* 교수님 안내서 보완 기능(근거 직접 추가, 7 결과 신경학적 재검사) — index.html 은 그대로 두고 여기서 불러옴 */
     try { var ad = document.createElement('script'); ad.src = 'web/addons.js'; ad.defer = true; document.head.appendChild(ad); } catch (e) { }
     /* ⑥ 중재 덧붙임: 근거 현황판 · 가정통신문(+QR) */
-    ['web/qr.js', 'web/ixplus.js', 'web/sign.js'].forEach(function (src) { try { var sc = document.createElement('script'); sc.src = src; sc.async = false; document.head.appendChild(sc); } catch (e) { } });
+    ['web/qr.js', 'web/ixplus.js', 'web/ixcheck.js', 'web/sign.js'].forEach(function (src) { try { var sc = document.createElement('script'); sc.src = src; sc.async = false; document.head.appendChild(sc); } catch (e) { } });
     /* 새로고침해도 지금 환자의 마지막 기록으로 되돌림 (기록지는 열 때 예시 환자로 다시 채워지므로) */
     restoreP = whenReady().then(restoreCurrent);
     var h = location.hash || '';
