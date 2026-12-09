@@ -650,6 +650,10 @@
     try { var ad = document.createElement('script'); ad.src = 'web/addons.js'; ad.defer = true; document.head.appendChild(ad); } catch (e) { }
     /* ⑥ 중재 덧붙임: 근거 현황판 · 가정통신문(+QR) */
     ['web/qr.js', 'web/ixplus.js', 'web/ixcheck.js', 'web/sign.js'].forEach(function (src) { try { var sc = document.createElement('script'); sc.src = src; sc.async = false; document.head.appendChild(sc); } catch (e) { } });
+    /* 레드플래그 요약('몇/22문항 응답…')은 기록을 불러올 때 다시 세지지 않아 앞서 연 환자의 글이 남음.
+       환자 열기·새로고침·JSON 복원이 모두 거치는 ptIxReload 앞에서 다시 세어, ⑥ 중재 ①이 이 환자의 글을 읽게 함 */
+    var ixReload = window.ptIxReload;
+    if (typeof ixReload === 'function') window.ptIxReload = function () { try { if (window.__rfUpdate) window.__rfUpdate(); } catch (e) { } return ixReload.apply(this, arguments); };
     /* 새로고침해도 지금 환자의 마지막 기록으로 되돌림 (기록지는 열 때 예시 환자로 다시 채워지므로) */
     restoreP = whenReady().then(restoreCurrent);
     var h = location.hash || '';
