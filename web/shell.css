@@ -427,3 +427,23 @@ html body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8
 #wsShell .ws-preset{position:absolute;bottom:12px;right:14px;appearance:none;border:1px solid var(--ws-line);background:#fff;border-radius:999px;padding:3px 10px;font:700 11.5px/1.2 var(--ws-sans);color:var(--ws-ink3);cursor:pointer}
 #wsShell .ws-preset:hover{color:#27417f;border-color:#27417f}
 #wsShell .ws-pcard:has(.ws-preset) .ws-popen{padding-bottom:34px}
+
+/* 논문 용량 ↔ 우리 제안 표 (2026-12-11, web/addons.js 5) */
+.wa-dtw{overflow-x:auto}
+.wa-dt{width:100%;min-width:620px;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid #dfe5f1;border-radius:8px;overflow:hidden;font-size:13.5px}
+.wa-dt th,.wa-dt td{vertical-align:top;text-align:left;padding:8px 10px;border-top:1px solid #e6ebf4}
+.wa-dt thead th{border-top:0;font-size:13px;font-weight:800;color:#1d3a6e;background:#eef2fa}
+.wa-dt tbody th{width:112px;font-weight:700;color:#1d3a6e;background:#f9fbff}
+.wa-dt tbody th span{font-size:13px}
+.wa-dt tbody th i{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-right:6px;border-radius:5px;background:#1d3a6e;font-size:12.5px;font-weight:800}
+html body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9) main #ptIx .wa-dt tbody th i{color:#fff!important;-webkit-text-fill-color:#fff!important}
+.wa-dt td.p{width:54%;background:#f6fbf7}
+html body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9) main #ptIx .wa-ff textarea.wa-dq{display:block;width:100%;box-sizing:border-box;field-sizing:content;min-height:30px!important;max-height:120px;margin:3px 0 0;padding:5px 8px!important;border:1px solid #d5e3d9!important;border-left:3px solid #6aa683!important;border-radius:4px!important;background:#fff!important;font-size:12px!important;line-height:1.45!important;color:#3c4a5e!important;-webkit-text-fill-color:#3c4a5e!important;resize:vertical}
+html body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9) main #ptIx .wa-ff textarea.wa-dq::placeholder{color:#7b8496!important;-webkit-text-fill-color:#7b8496!important}
+.wa-dtag{display:inline-block;margin:0 6px 0 0;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;background:#eef1f5;color:#46566f}
+.wa-dtag.same{background:#e3f1e7;color:#1d5a37}.wa-dtag.diff{background:#e6edfb;color:#1d3a6e}.wa-dtag.own{background:#fff3d6;color:#7a5200}.wa-dtag.warn{background:#fde8e6;color:#9b1c1c}
+.wa-fitt .wa-fcalc{margin-top:8px}
+/* 재평가: 처음과 같은 방법 (2026-12-11) */
+.ix-same{display:flex;align-items:center;gap:5px;margin:4px 0 0;font-size:12px;font-weight:600;color:#46566f;cursor:pointer}
+html body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9) main .ix-same input[type="checkbox"]{width:16px!important;height:16px!important;min-height:0!important;margin:0!important;flex:none;accent-color:#1d3a6e}
+.ix-samebar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:8px 0}

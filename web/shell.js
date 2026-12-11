@@ -649,7 +649,7 @@
     /* 교수님 안내서 보완 기능(근거 직접 추가, 7 결과 신경학적 재검사) — index.html 은 그대로 두고 여기서 불러옴 */
     try { var ad = document.createElement('script'); ad.src = 'web/addons.js'; ad.defer = true; document.head.appendChild(ad); } catch (e) { }
     /* ⑥ 중재 덧붙임: 근거 현황판 · 가정통신문(+QR) */
-    ['web/qr.js', 'web/ixplus.js', 'web/ixcheck.js', 'web/sign.js'].forEach(function (src) { try { var sc = document.createElement('script'); sc.src = src; sc.async = false; document.head.appendChild(sc); } catch (e) { } });
+    ['web/qr.js', 'web/ixplus.js', 'web/ixcheck.js', 'web/sign.js', 'web/ixsafe.js'].forEach(function (src) { try { var sc = document.createElement('script'); sc.src = src; sc.async = false; document.head.appendChild(sc); } catch (e) { } });
     /* 레드플래그 요약('몇/22문항 응답…')은 기록을 불러올 때 다시 세지지 않아 앞서 연 환자의 글이 남음.
        환자 열기·새로고침·JSON 복원이 모두 거치는 ptIxReload 앞에서 다시 세어, ⑥ 중재 ①이 이 환자의 글을 읽게 함 */
     var ixReload = window.ptIxReload;

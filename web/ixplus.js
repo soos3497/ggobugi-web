@@ -623,6 +623,7 @@
       return {
         k: k, name: ((d.querySelector('.ox-ih b') || {}).textContent || k).trim(), sub: sub, low: /낮을수록/.test(sub), unit: (sub.split('·')[1] || '').trim(),
         v: [oxNum(((d.querySelector('.ox-grid .ox-v') || {}).textContent || '')), g('out.mid.' + k), g('out.end.' + k)],
+        same: ['mid', 'end'].map(function (m) { var e = d.querySelector('[data-b="out.' + m + 'Same.' + k + '"]'); return !!(e && e.checked); }),
         ts: g('out.tgt.' + k + '.s'), tl: g('out.tgt.' + k + '.l'),
         chg: ((d.querySelector('[data-chg]') || {}).textContent || '').trim(),
         tags: $$('[data-tags] .ox-tag', d).map(function (t) { return [t.textContent.trim(), t.classList.contains('ok') ? 'ok' : /출처/.test(t.textContent) ? 'na' : 'no']; }),
@@ -680,12 +681,14 @@
   function oxHtml(D) {
     var done = D.filter(function (o) { return o.v[2] != null; }).length, mc = D.filter(function (o) { return o.tags.some(function (t) { return t[1] === 'ok' && /MCID/.test(t[0]); }); }).length;
     var got = D.filter(function (o) { return /^(\d{3,}|100)/.test(o.r8); }).length;
-    return '<div class="hd"><b>📈 결과 지표 그래프</b><span class="sum"><span>측정한 지표 ' + done + ' / ' + D.length + '</span><span class="g">✓ MCID 넘음 ' + mc + '</span><span class="g">✓ 8주 목표 도달 ' + got + '</span></span><span class="sp"></span>' +
+    /* 2026-12-11: 4주·8주 값 중 '처음과 같은 방법'으로 확인한 개수 */
+    var sN = 0, sT = 0; D.forEach(function (o) { [1, 2].forEach(function (i) { if (o.v[i] != null) { sT++; if (o.same[i - 1]) sN++; } }); });
+    return '<div class="hd"><b>📈 결과 지표 그래프</b><span class="sum"><span>측정한 지표 ' + done + ' / ' + D.length + '</span><span class="g">✓ MCID 넘음 ' + mc + '</span><span class="g">✓ 8주 목표 도달 ' + got + '</span>' + (sT ? '<span class="' + (sN === sT ? 'g' : '') + '">' + (sN === sT ? '✓ ' : '') + '같은 방법으로 잰 값 ' + sN + ' / ' + sT + '</span>' : '') + '</span><span class="sp"></span>' +
       '<span class="vseg" role="group" aria-label="그래프 모양"><button type="button" data-oxv="bar" class="' + (OXVIEW === 'bar' ? 'on' : '') + '">📊 막대</button><button type="button" data-oxv="line" class="' + (OXVIEW === 'line' ? 'on' : '') + '">📈 선</button></span></div>' +
       '<div class="grid">' + D.map(function (o) {
         var tags = o.tags.slice(0, 2).map(function (t) { return '<span class="tag ' + t[1] + '">' + (t[1] === 'ok' ? '✓ ' : t[1] === 'no' ? '! ' : '') + esc(t[0]) + '</span>'; }).join('');
         return '<button type="button" class="c" data-oxk="' + esc(o.k) + '" title="눌러서 이 지표의 수치·판정·해석을 팝업으로 보기"><span class="t">' + esc(o.name) + '</span><span class="d">' + esc(o.sub) + (o.low ? ' ↓' : ' ↑') + '</span>' + oxSvg(o) +
-          '<span class="f">' + (o.chg ? '<b>' + esc(o.chg.replace(/\s*\(초기→8주\)/, '')) + '</b>' : '') + (o.r8 ? '<span>8주 달성률 ' + esc(o.r8) + '</span>' : '') + tags + '</span></button>';
+          '<span class="f">' + (o.chg ? '<b>' + esc(o.chg.replace(/\s*\(초기→8주\)/, '')) + '</b>' : '') + (o.r8 ? '<span>8주 달성률 ' + esc(o.r8) + '</span>' : '') + tags + ([1, 2].some(function (i) { return o.v[i] != null && !o.same[i - 1]; }) ? '<span class="tag na">측정 방법 미확인</span>' : '') + '</span></button>';
       }).join('') + '</div>';
   }
   var oxSig = '', OXOPEN = false;

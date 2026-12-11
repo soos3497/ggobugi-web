@@ -327,7 +327,7 @@
   /* ================= 5) ③ 중재 카드: FITT-VP 용량 =================
      (2026-11-24 사용자 요청) 원래 '용량' 표(논문 용량·출처·학생 제안)는 숨기고, 이 FITT-VP 상자에서 바로 적음.
      입력칸은 기록지와 같은 data-b="cards.N.dose.KEY.stu" 를 써서 기록지의 저장 방식 그대로 저장됨(새 저장 방식 없음).
-     원래 표의 칸(분류별 DOSE 항목)은 빠짐없이 6칸 중 하나에 배치. 논문 용량이 적혀 있으면 칸 아래에 작게 보여 줌.
+     원래 표의 칸(분류별 DOSE 항목)은 빠짐없이 배치.
      P(진행)는 ⑤ 진행·감량 기준 칸을 그대로 보여 줌(두 곳에서 고치면 엉킬 수 있어 읽기 전용). */
   var FITT_MAP = {
     '운동치료': { F: ['freq'], I: ['inten'], T: ['time', 'hold', 'rest'], Ty: ['type'], V: ['reps', 'sets', 'period'] },
@@ -376,40 +376,45 @@
           '<span><b>' + esc(evShort(e)) + '</b><small>' + esc(String(e.titleKo || e.title || '').slice(0, 70)) + (e.design ? ' · ' + esc(String(e.design).slice(0, 30)) : '') + '</small></span></label>';
       }).join('') + '</div></div>';
   }
+  /* 논문 용량 ↔ 우리 제안 나란히 보기 (2026-12-11 사용자 요청): 한 줄 = 용량 한 칸.
+     논문 쪽 = cards.N.dose.KEY.lit(값)·q(원문 구절)·src(출처 논문), 우리 쪽 = cards.N.dose.KEY.stu — 모두 기록지 저장 방식 그대로. */
+  function doseNorm(t) { return String(t || '').replace(/[~–—]/g, '-').replace(/[\s.,·]/g, '').toLowerCase(); }
+  function doseTag(c, k, P) {
+    var d = dget(c, k), lit = String(d.lit || '').trim(), stu = String(d.stu || '').trim();
+    if (lit && (!d.src || P.indexOf(d.src) < 0)) return ['warn', '⚠ 논문 값의 출처를 고르세요'];
+    if (!stu) return ['none', '우리 제안 없음'];
+    if (!lit) return ['own', '논문 값 없음 · 우리가 정함'];
+    return doseNorm(lit) === doseNorm(stu) ? ['same', '논문과 같음'] : ['diff', '논문과 다름'];
+  }
+  function dosePapers(c) { var S = window.ptIxState ? window.ptIxState() : {}; return (c.evid || []).filter(function (id) { return ((S && S.ev) || []).some(function (e) { return e.id === id; }); }); }
+  function doseKeys(c) { var m = FITT_MAP[c.cls] || FITT_MAP['운동치료']; return [].concat(m.F, m.I, m.T, m.Ty, m.V); }
+  function litCount(c) { var K = doseKeys(c); return K.filter(function (k) { return String(dget(c, k).lit || '').trim(); }).length + '/' + K.length; }
   function fittHtml(c, i) {
     var m = FITT_MAP[c.cls] || FITT_MAP['운동치료'];
-    var S = window.ptIxState ? window.ptIxState() : {}, P = (c.evid || []).filter(function (id) { return ((S && S.ev) || []).some(function (e) { return e.id === id; }); });
+    var S = window.ptIxState ? window.ptIxState() : {}, P = dosePapers(c);
     var srcSel = function (k, d) {
       if (!P.length) return '';
       var cur = d.src || '';
-      return '<select class="wa-fsrcsel' + (cur ? ' on' : '') + '" data-b="cards.' + i + '.dose.' + k + '.src"><option value="">출처 논문 —</option>' +
+      return '<select class="wa-fsrcsel' + (cur ? ' on' : '') + '" aria-label="' + esc(FLAB[k] || k) + ' 출처 논문" data-b="cards.' + i + '.dose.' + k + '.src"><option value="">출처 논문 —</option>' +
         P.map(function (id) { var e = S.ev.filter(function (x) { return x.id === id; })[0]; return '<option value="' + esc(id) + '"' + (cur === id ? ' selected' : '') + '>📄 ' + esc(evShort(e)) + '</option>'; }).join('') + '</select>';
     };
-    var field = function (k, many) {
-      var d = dget(c, k), lit = String(d.lit || '').trim();
-      return '<label class="wa-ff">' + (many ? '<em>' + esc(FLAB[k] || k) + '</em>' : '') +
-        '<input type="text" data-b="cards.' + i + '.dose.' + k + '.stu" value="' + esc(d.stu || '') + '" placeholder="' + esc(FPH[k] || '보고되지 않음/확인 필요') + '">' +
-        srcSel(k, d) +
-        (d.stuDraft ? '<small class="wa-fsrc">논문 용량 복사 초안 · 조정 필요</small>' : '') +
-        (lit ? '<small class="wa-flit">논문: ' + esc(lit) + '</small>' : '') + '</label>';
+    var row = function (letter, k) {
+      var d = dget(c, k), b = 'cards.' + i + '.dose.' + k, lb = FLAB[k] || k, tg = doseTag(c, k, P);
+      return '<tr data-dk="' + k + '"><th scope="row"><i>' + letter + '</i><span>' + esc(lb) + '</span></th>' +
+        '<td class="p"><div class="wa-ff"><input type="text" aria-label="논문 용량 ' + esc(lb) + '" data-b="' + b + '.lit" value="' + esc(d.lit || '') + '" placeholder="보고되지 않음 / 확인 필요">' +
+        '<textarea rows="1" class="wa-dq" aria-label="원문 구절 ' + esc(lb) + '" data-b="' + b + '.q" placeholder="원문 구절 (논문 문장 그대로)">' + esc(d.q || '') + '</textarea>' + srcSel(k, d) + '</div></td>' +
+        '<td class="m"><div class="wa-ff"><input type="text" aria-label="우리 제안 ' + esc(lb) + '" data-b="' + b + '.stu" value="' + esc(d.stu || '') + '" placeholder="' + esc(FPH[k] || '우리 제안') + '"></div>' +
+        '<span class="wa-dtag ' + tg[0] + '">' + tg[1] + '</span>' + (d.stuDraft ? '<small class="wa-fsrc">논문 값을 복사한 초안 · 조정 필요</small>' : '') + '</td></tr>';
     };
-    var cell = function (letter, en, ko, keys, extra) {
-      return '<div class="wa-fc"><div class="wa-fl"><i>' + letter + '</i><span><b>' + en + '</b><small>' + ko + '</small></span></div><div class="wa-fvals">' +
-        (keys.length ? keys.map(function (k) { return field(k, keys.length > 1); }).join('') : '<span class="wa-muted">이 분류는 해당 없음</span>') + (extra || '') + '</div></div>';
-    };
+    var grp = [['F', m.F], ['I', m.I], ['T', m.T], ['T', m.Ty], ['V', m.V]], rows = grp.map(function (g) { return g[1].map(function (k) { return row(g[0], k); }).join(''); }).join('');
     var prog = String(c.prog || '').trim();
-    return '<div class="wa-fitt" data-ix-own data-fi="' + i + '"><div class="wa-fitt-h"><b>용량 — FITT-VP</b><span class="ix-tag" data-fcount>' + filledCount(c) + '/6 채움</span><span class="wa-muted">' + esc(c.cls || '') + ' · 학생이 제안한 용량을 여기에 바로 적어요</span></div>' +
+    return '<div class="wa-fitt" data-ix-own data-fi="' + i + '"><div class="wa-fitt-h"><b>용량 — FITT-VP</b><span class="ix-tag" data-fcount>' + filledCount(c) + '/6 채움</span><span class="ix-tag" data-flit>논문 값 ' + litCount(c) + '칸</span><span class="wa-muted">' + esc(c.cls || '') + ' · 왼쪽은 논문에 적힌 값, 오른쪽은 우리가 이 환자에게 제안하는 값</span></div>' +
       fittPapers(S, c, i) +
-      '<div class="wa-fitt-g">' +
-      cell('F', 'Frequency', '빈도 · 얼마나 자주', m.F) +
-      cell('I', 'Intensity', '강도 · 얼마나 세게', m.I) +
-      cell('T', 'Time', '시간 · 한 번에 얼마나 오래', m.T) +
-      cell('T', 'Type', '종류 · 어떤 운동·기법', m.Ty) +
-      cell('V', 'Volume', '총량 · 위를 곱한 전체 양', m.V, '<div class="wa-fcalc" data-fcalc>' + esc(calcText(c)) + '</div>') +
-      '<div class="wa-fc"><div class="wa-fl"><i>P</i><span><b>Progression</b><small>진행 · 언제·어떻게 늘리고 줄이나</small></span></div><div class="wa-fvals">' +
-      (prog ? '<div class="wa-fprog">' + esc(prog) + '</div>' : '<span class="wa-muted">미입력</span>') + '<small class="wa-fsrc">아래 ⑤ 진행·감량 기준에서 고쳐요</small></div></div>' +
-      '</div></div>';
+      '<div class="wa-dtw"><table class="wa-dt"><thead><tr><th scope="col">항목</th><th scope="col">📄 논문에서 확인한 용량</th><th scope="col">✏️ 우리 제안</th></tr></thead><tbody>' + rows +
+      '<tr><th scope="row"><i>P</i><span>진행</span></th><td colspan="2">' + (prog ? '<div class="wa-fprog">' + esc(prog) + '</div>' : '<span class="wa-muted">미입력</span> ') + '<small class="wa-fsrc">아래 ⑤ 진행·감량 기준에서 고쳐요</small></td></tr></tbody></table></div>' +
+      '<div class="wa-fcalc" data-fcalc>' + esc(calcText(c)) + '</div></div>';
   }
+  function hash32(t) { var h = 5381; for (var i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) >>> 0; return t.length + '.' + h; }
   function ensureFitt() {
     if (typeof window.ptIxState !== 'function') return;
     var S = window.ptIxState(); if (!S || !S.cards) return;
@@ -421,7 +426,7 @@
       [tw, head && head.classList.contains('ix-sec') ? head : null, note && note.classList.contains('ix-mini') ? note : null].forEach(function (e) { if (e) e.classList.add('wa-dose-hide'); });
       var old = card.querySelector('.wa-fitt');
       if (old && old.contains(document.activeElement)) return; /* 적는 중에는 다시 그리지 않음 */
-      var html = fittHtml(c, i), sig = html.length + ':' + html.slice(-400) + html.slice(0, 400);
+      var html = fittHtml(c, i), sig = String(hash32(html));
       if (old && old.getAttribute('data-h') === sig) return;
       var w = document.createElement('div'); w.innerHTML = html; var el = w.firstChild; el.setAttribute('data-h', sig);
       if (old) old.replaceWith(el); else (note && note.classList.contains('ix-mini') ? note : tw).insertAdjacentElement('afterend', el);
@@ -435,6 +440,8 @@
         var c = window.ptIxState().cards[+box.getAttribute('data-fi')]; if (!c) return;
         var t = box.querySelector('[data-fcount]'); if (t) t.textContent = filledCount(c) + '/6 채움';
         var v = box.querySelector('[data-fcalc]'); if (v) v.textContent = calcText(c);
+        var L = box.querySelector('[data-flit]'); if (L) L.textContent = '논문 값 ' + litCount(c) + '칸';
+        var tr = e.target.closest('tr[data-dk]'), tag = tr && tr.querySelector('.wa-dtag'); if (tag) { var g = doseTag(c, tr.getAttribute('data-dk'), dosePapers(c)); tag.className = 'wa-dtag ' + g[0]; tag.textContent = g[1]; }
       } catch (x) { }
     }, 0);
   });
