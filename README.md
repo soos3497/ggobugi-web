@@ -120,3 +120,7 @@
 ## ④ 교육 확인 — 쉬운 질문·버튼 (2026-12-13, `web/edchk.js`)
 - ⑥ 중재 > ④ > ③ 교육 확인: 기록지의 선택 상자(`edu.understand·redemo·adherence`)는 숨기고, 쉬운 질문 + 색 버튼으로 보여 줌. 버튼을 누르면 숨긴 선택 상자에 원래 값을 넣고 change 를 보내 기록지가 저장(저장 값·백업 그대로). 한 번 더 누르면 비움.
 - 새 저장 칸: 메모 `edu.understandNote·redemoNote·adherenceNote`, 확인한 날 `edu.understandAt·redemoAt·adherenceAt`, 방해 요인 버튼 `edu.barrierSel`(여러 개). 방해 요인 글칸은 원래 `edu.barriers` 그대로 씀(해결 방법 메모).
+
+## 따라다니는 환자 카드 (2026-12-13, `web/ptcard.js`)
+- 기록지 화면(#/s/N) 오른쪽 아래에 환자 이름표가 따라다님. 누르면 이름·나이·직업, 진단(ref_medical_dx·ref_dx_code), 위험신호(rf_* 예/잘 모르겠음 개수)가 보이고, "핵심 수치 보기"를 누르면 통증 NRS(nowpain/worstpain), NDI, PSFS 평균, CVA, 신경학적(감각 2·반사 2+이면 정상)이 펼쳐짐.
+- 값은 읽기만 함. 열림 상태는 localStorage(ggobugi_ptcard_open·more)에 기억. 목차·환자 선택·인쇄에서는 안 보임. Esc로 접힘.
