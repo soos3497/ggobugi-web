@@ -117,9 +117,11 @@
 ## 가정운동 카드 논문 근거 강조 (2026-12-13, `web/ixplus.js`)
 - ⑥ 중재 > ④ 가정운동: 맨 위 요약 줄(가정운동 몇 개가 논문과 연결됐는지 · 연결 논문 수와 연구 종류), 운동마다 **📚 논문 근거 N편 연결 ✓** 배지(없으면 노란 **⚠ 논문 근거 없음**), 배지 아래 논문 칩(연구 종류 · 저자 연도 · 무료 전문, 누르면 PMC 원문). 근거는 그 운동이 온 ③ 중재 카드의 `evid`를 읽기만 함.
 
-## ④ 교육 확인 — 쉬운 질문·버튼 (2026-12-13, `web/edchk.js`)
-- ⑥ 중재 > ④ > ③ 교육 확인: 기록지의 선택 상자(`edu.understand·redemo·adherence`)는 숨기고, 쉬운 질문 + 색 버튼으로 보여 줌. 버튼을 누르면 숨긴 선택 상자에 원래 값을 넣고 change 를 보내 기록지가 저장(저장 값·백업 그대로). 한 번 더 누르면 비움.
-- 새 저장 칸: 메모 `edu.understandNote·redemoNote·adherenceNote`, 확인한 날 `edu.understandAt·redemoAt·adherenceAt`, 방해 요인 버튼 `edu.barrierSel`(여러 개). 방해 요인 글칸은 원래 `edu.barriers` 그대로 씀(해결 방법 메모).
+## ④ 교육 확인 — 환자가 직접 체크 (2026-12-13, `web/edchk.js`)
+- ⑥ 중재 > ④ > ③ 교육 확인: 기록지의 선택 상자(`edu.understand·redemo·adherence`)는 숨기고, 👤 환자가 직접 체크하는 질문 5개(이유를 알겠나요 / 혼자 할 수 있나요 / 지난주 며칠 / 운동 중 아프거나 저림 / 어려웠던 이유)로 보여 줌. 버튼을 누르면 숨긴 선택 상자에 원래 값을 넣고 change 를 보내 기록지가 저장(저장 값·백업 그대로). 한 번 더 누르면 비움.
+- 지난주 운동한 날 `edu.days`(0~7): 6~7일 → 계획대로 수행(80% 이상), 4~5일 → 일부 수행(50~80%), 0~3일 → 거의 하지 않음(50% 미만).
+- 새 저장 칸: `edu.days`, `edu.exPain`(아니요/조금/많이, 많이면 안내문), `edu.barrierSel`(여러 개, "✅ 없어요"는 혼자만), 메모 `edu.understandNote·redemoNote·adherenceNote`, 확인한 날 `edu.understandAt·redemoAt·adherenceAt`. 방해 요인 글칸은 원래 `edu.barriers`(해결 방법 메모).
+- 🩺 치료사 확인 칸(접어 둠): 저장되는 원래 값, 확인한 날, 메모 4칸.
 
 ## 따라다니는 환자 카드 (2026-12-13, `web/ptcard.js`)
 - 기록지 화면(#/s/N) 오른쪽 아래에 환자 이름표가 따라다님. 누르면 이름·나이·직업, 진단(ref_medical_dx·ref_dx_code), 위험신호(rf_* 예/잘 모르겠음 개수)가 보이고, "핵심 수치 보기"를 누르면 통증 NRS(nowpain/worstpain), NDI, PSFS 평균, CVA, 신경학적(감각 2·반사 2+이면 정상)이 펼쳐짐.
