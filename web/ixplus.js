@@ -39,6 +39,21 @@
     'html body #ptIx .wa-hx-n{flex:none;width:28px;height:28px;border-radius:8px;border:2px solid #27417f;display:grid;place-items:center;font-weight:800;color:#27417f!important;-webkit-text-fill-color:#27417f!important;background:#fff}',
     'html body #ptIx .wa-hx-h input{flex:1;min-width:0;font-size:15.5px!important;font-weight:800!important}',
     'html body #ptIx .wa-hx-ev{font-size:11.5px;color:#6b7a90!important;-webkit-text-fill-color:#6b7a90!important;white-space:nowrap}',
+    /* 2026-12-13: 가정운동 카드 — 논문 근거 배지·논문 칩·④ 요약 줄 (교수님 근거 강조 요청) */
+    'html body #ptIx .wa-hx-pill{flex:none;display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:999px;font-size:12.5px;font-weight:800;white-space:nowrap;background:#eaf3de;border:1px solid #97c459;color:#27500a!important;-webkit-text-fill-color:#27500a!important}',
+    'html body #ptIx .wa-hx-pill.no{background:#fff3d6;border-color:#efb84a;color:#7a5200!important;-webkit-text-fill-color:#7a5200!important}',
+    'html body #ptIx .wa-hx-chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 12px 8px 50px;background:#fbfcf8;border-bottom:1px solid #e3e8f0}',
+    'html body #ptIx a.wa-hx-ch,html body #ptIx span.wa-hx-ch{display:inline-flex;align-items:center;gap:6px;padding:3px 9px 3px 4px;border-radius:7px;border:1px solid #d5dbe6;background:#fff;font-size:12px;font-weight:700;text-decoration:none;color:#22324d!important;-webkit-text-fill-color:#22324d!important}',
+    'html body #ptIx a.wa-hx-ch:hover{border-color:#5380f0;box-shadow:0 0 0 3px rgba(83,128,240,.15)}',
+    'html body #ptIx .wa-hx-ch i{font-style:normal;padding:1px 6px;border-radius:4px;font-size:11px;font-weight:800}',
+    'html body #ptIx .wa-hx-ch i.sr{background:#eeedfe;color:#3c3489!important;-webkit-text-fill-color:#3c3489!important}html body #ptIx .wa-hx-ch i.rct{background:#e6f1fb;color:#0c447c!important;-webkit-text-fill-color:#0c447c!important}html body #ptIx .wa-hx-ch i.gl{background:#e1f5ee;color:#085041!important;-webkit-text-fill-color:#085041!important}html body #ptIx .wa-hx-ch i.obs,html body #ptIx .wa-hx-ch i.oth{background:#f1efe8;color:#444441!important;-webkit-text-fill-color:#444441!important}',
+    'html body #ptIx .wa-hx-ch em{font-style:normal;font-size:11px;font-weight:700;color:#0f6e56!important;-webkit-text-fill-color:#0f6e56!important}',
+    'html body #ptIx .wa-hx-from{font-size:11.5px;color:#6b7a90!important;-webkit-text-fill-color:#6b7a90!important}',
+    'html body #ptIx .wa-hx-sum{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;padding:9px 14px;margin:0 0 10px;border-radius:10px;background:#eaf3de;border:1px solid #c0dd97;font-size:13.5px;font-weight:800;color:#27500a!important;-webkit-text-fill-color:#27500a!important}',
+    'html body #ptIx .wa-hx-sum.no{background:#fff3d6;border-color:#f5d48a;color:#7a5200!important;-webkit-text-fill-color:#7a5200!important}',
+    'html body #ptIx .wa-hx-sum small{font-size:12px;font-weight:600;opacity:.9}',
+    'html body #ptIx .wa-hx-h{flex-wrap:wrap}html body #ptIx .wa-hx-h input{flex:1 1 220px!important}',
+    '@media (max-width:640px){html body #ptIx .wa-hx-chips{padding-left:12px}}',
     'html body #ptIx .wa-hx-b{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px 12px;padding:12px}',
     'html body #ptIx .wa-hx-b label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:800;color:#46566f!important;-webkit-text-fill-color:#46566f!important;margin:0}',
     'html body #ptIx .wa-hx-b label.full{grid-column:1/-1}',
@@ -402,15 +417,26 @@
     var e = S.edu, rows = e.rows || [], F = window.GGQ_FIG, ids = F ? F.ids() : [];
     var ta = function (p, ph, rows_) { return '<textarea data-b="' + p + '" rows="' + rows_ + '" placeholder="' + esc(ph) + '">' + esc(getP(S, p)) + '</textarea>'; };
     var inp = function (p, ph) { return '<input type="text" data-b="' + p + '" value="' + esc(getP(S, p)) + '" placeholder="' + esc(ph) + '">'; };
+    var evP = function (c) { return c ? (c.evid || []).map(function (id) { return (S.ev || []).find(function (p) { return p.id === id; }); }).filter(Boolean).sort(function (a, b) { return DRANK[designOf(a)[0]] - DRANK[designOf(b)[0]] || (+b.year || 0) - (+a.year || 0); }) : []; };
+    var cardOf = function (r) { return r.from ? (S.cards || []).find(function (x) { return x.id === r.from; }) : null; };
+    /* ④ 맨 위 요약: 가정운동 몇 개가 논문과 연결됐는지 + 연결 논문의 연구 종류 */
+    var sumHtml = '';
+    if (rows.length) {
+      var linked = 0, seen = {}, sr = 0, rct = 0, oth = 0;
+      rows.forEach(function (r) { var P = evP(cardOf(r)); if (P.length) linked++; P.forEach(function (p) { if (seen[p.id]) return; seen[p.id] = 1; var k = designOf(p)[1]; if (k === 'sr') sr++; else if (k === 'rct') rct++; else oth++; }); });
+      var kinds = [sr ? '메타분석·체계적 고찰 ' + sr + '편' : '', rct ? 'RCT ' + rct + '편' : '', oth ? '기타 ' + oth + '편' : ''].filter(Boolean).join(', ');
+      sumHtml = '<div class="wa-hx-sum' + (linked === rows.length ? '' : ' no') + '">' + (linked === rows.length ? '✅ 가정운동 ' + rows.length + '개 모두 논문 근거와 연결됨' : '⚠ 가정운동 ' + rows.length + '개 중 ' + linked + '개만 논문 근거와 연결됨') + (kinds ? '<small>· 연결 논문 ' + Object.keys(seen).length + '편 (' + kinds + ')</small>' : '') + '</div>';
+    }
     if (!rows.length) return '<p class="wa-hx-note">아직 운동이 없어요. 위의 <b>+ 운동 추가</b> 또는 <b>③에서 가져오기</b>를 누르세요.</p>';
-    return rows.map(function (r, i) {
+    return sumHtml + rows.map(function (r, i) {
       var c = r.from ? (S.cards || []).find(function (x) { return x.id === r.from; }) : null, n = c ? (c.evid || []).filter(function (id) { return (S.ev || []).some(function (p) { return p.id === id; }); }).length : 0;
       var auto = figFor(r), cur = r.fig || '';
       var opts = '<option value="">자동' + (auto && !cur ? ' — ' + esc(exName(auto)) : (cur ? '' : ' — 맞는 그림 없음')) + '</option><option value="none"' + (cur === 'none' ? ' selected' : '') + '>그림 넣지 않기</option>' + ids.map(function (id) { return '<option value="' + id + '"' + (cur === id ? ' selected' : '') + '>' + esc(exName(id)) + '</option>'; }).join('');
       var fid = figFor(r);
       return '<div class="wa-hx" data-hx="' + i + '"><div class="wa-hx-h"><span class="wa-hx-n">' + (i + 1) + '</span>' + inp('edu.rows.' + i + '.name', '운동 이름') +
-        '<span class="wa-hx-ev">' + (c ? '근거: ③ ' + ((S.cards || []).indexOf(c) + 1) + '번 카드 · ' + (n ? n + '편' : '연결 없음') : (r.from ? '③ 카드 없음' : '직접 추가')) + '</span>' +
+        (n ? '<span class="wa-hx-pill">📚 논문 근거 ' + n + '편 연결 ✓</span>' : '<span class="wa-hx-pill no">⚠ 논문 근거 없음</span>') +
         '<button type="button" class="ix-btn danger sm wa-hx-del" data-a="delRow" data-i="' + i + '">삭제</button></div>' +
+        (n ? '<div class="wa-hx-chips">' + evP(c).map(function (p) { var d = designOf(p), pm = String(p.pmcid || '').replace(/^(PMC)?/i, 'PMC'), t = esc((p.titleKo ? p.titleKo + '\n' : '') + (p.title || '')); var inner = '<i class="' + d[1] + '">' + esc(d[0]) + '</i>' + esc(who(p)) + (p.pmcid ? '<em>무료 전문</em>' : ''); return p.pmcid ? '<a class="wa-hx-ch" href="https://pmc.ncbi.nlm.nih.gov/articles/' + pm + '/" target="_blank" rel="noopener" title="' + t + '\n(눌러서 논문 원문 열기)">' + inner + '</a>' : '<span class="wa-hx-ch" title="' + t + '">' + inner + '</span>'; }).join('') + '<span class="wa-hx-from">③ ' + ((S.cards || []).indexOf(c) + 1) + '번 중재 카드에서</span></div>' : (c ? '<div class="wa-hx-chips"><span class="wa-hx-from">③ ' + ((S.cards || []).indexOf(c) + 1) + '번 중재 카드에 연결된 논문이 없어요 — ② 근거 검색에서 논문을 연결하세요</span></div>' : '<div class="wa-hx-chips"><span class="wa-hx-from">' + (r.from ? '③ 카드가 지워졌어요' : '직접 추가한 운동이라 ③ 중재 카드·논문과 연결되지 않았어요') + '</span></div>')) +
         '<div class="wa-hx-b"><label>👐 이렇게 하세요 <small style="font-weight:500">(줄마다 번호가 붙어요)</small>' + ta('edu.rows.' + i + '.method', '예: 바로 누워 무릎을 세워요\n뒤통수를 바닥에 댄 채 턱을 살짝 당겨요', 4) + '</label>' +
         '<div class="wa-hx-side"><label>🔢 몇 번' + inp('edu.rows.' + i + '.reps', '예: 10회 × 2세트') + '</label><label>📅 얼마나 자주' + inp('edu.rows.' + i + '.freq', '예: 하루 2번') + '</label></div>' +
         '<label>🪑 자세·준비물' + inp('edu.rows.' + i + '.pos', '예: 바닥에 누워서 · 수건 1장') + '</label><label>⚠ 주의할 점' + inp('edu.rows.' + i + '.tip', '예: 목 앞 근육이 불룩 나오지 않게') + '</label>' +
@@ -494,7 +520,7 @@
     '.foot{font-size:12px;color:#5b6478;padding:0 16px 14px}.foot mark{background:#ffe680}'
   ].join('\n');
   var hlSig = '', hxSig = '';
-  var HLF = { preview: true, list: true }, EDF = {};
+  var HLF = { preview: true, list: false }, EDF = {}; /* 2026-12-13: 쉬운 말 용어 목록은 처음부터 펼쳐 둠 */
   function hlHtml(S) {
     var e = S.edu || {}, f = foundTerms(e), fold = HLF.list;
     /* 용어 보기: [전문 용어(개정판)] ↔ [쉬운 말] — 화면·인쇄만 바뀌고 적어 둔 글은 그대로 */
@@ -531,7 +557,7 @@
     var exCard = cards.filter(function (c) { return /가정운동/.test((c.querySelector('h3') || {}).textContent || ''); })[0] || cards[1];
     var tw = exCard.querySelector('.ix-tw'); if (tw) tw.classList.add('wa-hide');
     var ed = $('#waHxEd', P);
-    var esig = JSON.stringify(S.edu.rows.map(function (r) { return [r.from, r.fig]; })) + (window.GGQ_FIG ? 1 : 0);
+    var esig = JSON.stringify(S.edu.rows.map(function (r) { return [r.from, r.fig]; })) + JSON.stringify((S.cards || []).map(function (c) { return [c.id, c.evid]; })) + (S.ev || []).length + (window.GGQ_FIG ? 1 : 0);
     if (!ed || ed.getAttribute('data-sig') !== esig || force) {
       if (!(ed && ed.contains(document.activeElement)) || force) {
         var nd = document.createElement('div'); nd.id = 'waHxEd'; nd.setAttribute('data-ix-own', ''); nd.setAttribute('data-sig', esig); nd.innerHTML = edCardsHtml(S);
