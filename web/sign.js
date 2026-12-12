@@ -43,7 +43,11 @@
     /* 2026-12-09: 서명 칸을 보통 서명 크기로 (260×80px, 인쇄 약 7×2cm). 예전: 칸 폭 전체 × 86px */
     '.wa-pad{position:relative;width:260px;max-width:100%;height:80px;border:1px dashed #9aa3b2;border-radius:4px;background:#fcfcfa;touch-action:none;cursor:crosshair}',
     '.wa-pad canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}',
-    '.wa-pad .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12.5px;color:#8a93a3;pointer-events:none}',
+    /* 2026-12-13: 서명 전 안내를 은행·병원 태블릿 동의서처럼 흐린 손글씨 "여기에 서명" + ✕ + 서명선으로 */
+    '.wa-pad .ph{position:absolute;inset:0;display:block;pointer-events:none;font-size:0}',
+    '.wa-pad .ph .ph-w{position:absolute;left:0;right:0;top:50%;margin-top:-24px;text-align:center;font:400 34px/1 "Nanum Pen Script","Gaegu","Segoe Script",cursive!important;color:#c3c9d3!important;-webkit-text-fill-color:#c3c9d3!important;transform:rotate(-4deg);white-space:nowrap;letter-spacing:1px}',
+    '.wa-pad .ph .ph-x{position:absolute;left:10px;bottom:8px;font:400 15px/1 sans-serif!important;color:#a9b1be!important;-webkit-text-fill-color:#a9b1be!important}',
+    '.wa-pad .ph .ph-l{position:absolute;left:28px;right:12px;bottom:13px;height:0;border-bottom:1px solid #c9ced8}',
     '.wa-pad.done{border-style:solid;border-color:#1d3a6e;background:#fff}.wa-pad.done .ph{display:none}',
     '.wa-pad-f{display:flex;align-items:center;gap:6px;width:260px;max-width:100%;margin-top:3px;font-size:11.5px;color:#5b6478}',
     '.wa-pad-f .st{flex:1}.wa-pad-f .st.ok{color:#1f6b43;font-weight:700}',
@@ -56,10 +60,12 @@
     '@media print{.wa-sg{break-inside:avoid;page-break-inside:avoid}.wa-pad{border:0!important;border-bottom:1px solid #222!important;border-radius:0!important;background:#fff!important}.wa-pad .ph,.wa-pad-f button,.wa-sg-n{display:none!important}.wa-pad-f .st{color:#333!important;font-weight:400!important}}'
   ].join('\n');
   document.head.appendChild(css);
+  /* 손글씨 글꼴(없으면 컴퓨터의 필기체/기본 글꼴로 흐리게 보임) */
+  if (!document.getElementById('wsPenFont')) { var lf = document.createElement('link'); lf.id = 'wsPenFont'; lf.rel = 'stylesheet'; lf.href = 'https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap'; document.head.appendChild(lf); }
 
   function pad(id, st) {
     var s = st.sig && st.sig[id];
-    return '<div class="wa-pad' + (s ? ' done' : '') + '" data-pad="' + id + '"><canvas></canvas><span class="ph" title="마우스·손가락·펜으로 서명">✍ 여기에 서명해 주세요</span></div>' +
+    return '<div class="wa-pad' + (s ? ' done' : '') + '" data-pad="' + id + '"><canvas></canvas><span class="ph" title="마우스·손가락·펜으로 서명" aria-label="여기에 서명해 주세요"><span class="ph-w">여기에 서명</span><span class="ph-x">✕</span><span class="ph-l"></span></span></div>' +
       '<div class="wa-pad-f"><span class="st' + (s ? ' ok' : '') + '">' + (s ? '✔ 서명 완료 · ' + esc(s.at) : '서명 전') + '</span><button type="button" data-padclr="' + id + '">지우기</button></div>';
   }
   function val(st, k, live) { return st.f && st.f[k] != null ? st.f[k] : (live || ''); }
