@@ -196,6 +196,7 @@
         }
         ssSet(SS_CUR, id);
         try { if (window.ptAutoAnalyze) window.ptAutoAnalyze(); } catch (e) { }
+        planRecheck();
         /* 새 가상환자: 추천 설문도 자동 채우기(만들 때 체크한 경우, 처음 열 때 한 번만) */
         if (!snap && p.gen && p.autoQuest && window.GGQ && window.GGQ.autoFill) {
           try {
@@ -621,9 +622,20 @@
     return wait(900).then(function () {
       quietOff();
       try { if (window.ptAutoAnalyze) window.ptAutoAnalyze(); } catch (e) { }
+      planRecheck();
       restoreDone = true;
     });
   }
+
+  /* 2026-12-13: 기록을 불러온 직후 분석이 너무 일찍 돌면 4-1 치료목록이 "현재 자동 문제목록이 없습니다"로 남는 경우가 있음
+     → 치료목록이 비어 있을 때만 잠시 뒤 분석을 다시 돌림(이미 채워진 치료목록·고친 내용은 건드리지 않음). 4 치료계획 화면을 열 때도 한 번 확인 */
+  function planEmpty() { var b = document.getElementById('ptPlanProblems'); return !!b && /현재 자동 문제목록이 없습니다/.test(b.textContent); }
+  function planRecheck() {
+    [600, 1800, 4000].forEach(function (ms) {
+      setTimeout(function () { if (planEmpty()) { try { if (window.ptAutoAnalyze) window.ptAutoAnalyze(); } catch (e) { } } }, ms);
+    });
+  }
+  window.addEventListener('hashchange', function () { if (planEmpty()) planRecheck(); });
 
   /* 숨긴 김민수(가상)를 열어 둔 탭은 환자 선택부터 다시 */
   if (cur() === BASE_ID) ssSet(SS_CUR, null);
