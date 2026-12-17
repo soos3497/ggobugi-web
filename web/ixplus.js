@@ -949,7 +949,8 @@
     var chart = b.querySelector(':scope > svg');
     var h = vHost('waSesViz', function (el) { (chart || tw).insertAdjacentElement('beforebegin', el); }, function (el) { return el.nextElementSibling === (chart || tw); });
     vFold([tw].concat($$(':scope > .ix-mini', b)), 'r');
-    var R = $$('tbody tr', tw).map(function (tr, i) { var td = tr.children; return { i: i, no: ((td[0] || {}).textContent || '').replace(/\s+/g, ' ').trim(), date: ((td[1] || {}).textContent || '').trim(), pain: ((td[2] || {}).textContent || '').trim(), chg: ((td[3] || {}).textContent || '').trim(), ae: ((td[5] || {}).textContent || '').trim(), done: ((td[6] || {}).textContent || '').trim() }; });
+    /* 측정값 칸 수가 환자마다 달라, 이상반응·시행은 뒤에서 2번째·1번째 칸에서 읽음 */
+    var R = $$('tbody tr', tw).map(function (tr, i) { var td = tr.children; return { i: i, no: ((td[0] || {}).textContent || '').replace(/\s+/g, ' ').trim(), date: ((td[1] || {}).textContent || '').trim(), pain: ((td[2] || {}).textContent || '').trim(), chg: ((td[3] || {}).textContent || '').trim(), ae: ((td[td.length - 2] || {}).textContent || '').trim(), done: ((td[td.length - 1] || {}).textContent || '').trim() }; });
     var html = '<div class="hd"><b>📅 회기별 반응</b><span class="leg"><span>그래프 아래 회기를 누르면 그 회기 기록이 떠요</span></span><span class="sp"></span>' + segHtml('r') + '</div>' +
       (VM.r === 'tbl' ? '' : '<div class="chips">' + R.map(function (r) {
         var n = parseFloat(r.chg), cls = isNaN(n) ? 'na' : n >= 2 ? 'bad' : n > 0 ? 'mid' : 'ok', ae = r.ae && r.ae !== '없음';
